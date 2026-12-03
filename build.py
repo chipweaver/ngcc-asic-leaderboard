@@ -6,7 +6,7 @@ Every top-level directory with a category.json is one category page. Each
 <category>/<implementation>/result.json holds the latest result of one
 implementation. The data are validated first; the build fails on any error.
 Output: <output_dir>/<category>/index.html and data.json, plus a root index.html
-that redirects to the first category with results.
+that redirects to the default category (DEFAULT_CATEGORY, else the first with results).
 """
 import base64
 import datetime
@@ -26,6 +26,7 @@ CATEGORIES = [
     ('kex', {'zh': '密钥交换', 'en': 'Key Exchange'}),
     ('hash', {'zh': '密码杂凑', 'en': 'Cryptographic Hash'}),
 ]
+DEFAULT_CATEGORY = 'kem'                # the site root opens this category page
 VERSIONS = {'performance'}
 FONTS = [('Fragment Mono', 400, 'fragment-mono-latin-400-normal.woff2'),
          ('DM Sans', 400, 'dm-sans-latin-400-normal.woff2'),
@@ -154,7 +155,7 @@ def main():
         for v, b in zip(cfg['views'], payload['boards']):
             print(f'{out}/index.html [{"+".join(v)}]: {sum(len(x) for x in b.values())} rows, levels {list(b)}')
 
-    first = next(cid for cid, _ in CATEGORIES if cid in live)
+    first = DEFAULT_CATEGORY if DEFAULT_CATEGORY in live else next(cid for cid, _ in CATEGORIES if cid in live)
     (OUT / 'index.html').write_text(
         f'<!doctype html><meta charset="utf-8"><title>NGCC ASIC Leaderboard</title>'
         f'<meta http-equiv="refresh" content="0; url={first}/"><a href="{first}/">{first}/</a>\n', encoding='utf-8')
