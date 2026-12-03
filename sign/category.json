@@ -1,0 +1,98 @@
+{
+  "id": "sign",
+  "ops": [
+    {
+      "id": "keygen",
+      "zh": "密钥生成",
+      "en": "KeyGen"
+    },
+    {
+      "id": "sign",
+      "zh": "签名",
+      "en": "Sign"
+    },
+    {
+      "id": "verify",
+      "zh": "验签",
+      "en": "Verify"
+    }
+  ],
+  "views": [["sign"], ["verify"]],
+  "sizes": [
+    {
+      "id": "pk",
+      "zh": "公钥",
+      "en": "Public key"
+    },
+    {
+      "id": "sk",
+      "zh": "私钥",
+      "en": "Private key"
+    },
+    {
+      "id": "sig",
+      "zh": "签名",
+      "en": "Signature"
+    }
+  ],
+  "levels": [
+    128,
+    256,
+    384,
+    512
+  ],
+  "show_best": true,
+  "text": {
+    "zh": {
+      "doc": "数字签名算法 · NGCC ASIC 排行榜",
+      "title": [
+        "数字签名算法"
+      ],
+      "tagline": "新一代商用密码算法征集活动（NGCC）数字签名候选算法的 ASIC 实现，在统一工艺与约束下比较运算吞吐量和面积。",
+      "method": [
+        [
+          "运算吞吐量",
+          "运算吞吐量为单位时间内完成的运算次数（ops/s），签名和验签分别计算：运算吞吐量 = 工作频率 ÷ 该操作的平均时钟周期数；运算延迟 = 时钟周期数 ÷ 工作频率。待签名消息为 64 字节。时钟周期数取不同消息和密钥下多次运行的平均值，最好情况为其中的最小值。"
+        ],
+        [
+          "面积、吞面比与能效比",
+          "面积为综合后逻辑面积与 SRAM 面积之和，以 NAND2 等效门数表示，即面积除以工艺库二输入与非门（NAND2）的面积，单位 kGE（千门）。吞面比 = 运算吞吐量 ÷ 面积。能效比 = 运算吞吐量 ÷ 总功耗。"
+        ],
+        [
+          "分组与排名",
+          "按 NGCC 规定的经典安全强度等级分组，在等级内按运算吞吐量排名。同一算法在同一等级有多个参数集时，取运算吞吐量最高的一个。"
+        ],
+        [
+          "评估环境",
+          "指标定义参照商用密码标准研究院《新一代商用密码算法 ASIC 实现自评估指引》（2026 年 6 月）。各实现采用相同的综合约束模板，在各自的工作频率下通过静态时序分析。与指引的差异：工作频率取综合目标频率（最差建立时间裕量接近 0），未做频率扫描；SRAM 面积由 {sram} 估算。"
+        ]
+      ]
+    },
+    "en": {
+      "doc": "Digital Signature · NGCC ASIC Leaderboard",
+      "title": [
+        "DIGITAL",
+        "SIGNATURE"
+      ],
+      "tagline": "ASIC implementations of the digital signature candidates in the Next-generation Commercial Cryptographic Algorithms Program (NGCC), compared on throughput and area under a common process and constraint set.",
+      "method": [
+        [
+          "Throughput",
+          "Throughput is the number of operations completed per second (ops/s), computed separately for signing and verification: throughput = clock frequency ÷ the mean clock cycles of that operation; latency = clock cycles ÷ clock frequency. Messages to be signed are 64 bytes. Clock cycles are averaged over repeated runs with different messages and keys; the best case is their minimum."
+        ],
+        [
+          "Area, throughput / area and energy efficiency",
+          "Area is post-synthesis logic area plus SRAM area, in NAND2 gate equivalents: area divided by the area of the library's two-input NAND gate, in kGE (thousands of gates). Throughput / area = throughput ÷ area. Energy efficiency = throughput ÷ total power."
+        ],
+        [
+          "Grouping and ranking",
+          "Implementations are grouped by the NGCC classical security strength levels and ranked by throughput within each level. When an algorithm has several parameter sets at one level, the one with the highest throughput is used."
+        ],
+        [
+          "Evaluation environment",
+          "Metric definitions follow the ICCS ASIC self-evaluation guide for next-generation commercial cryptographic algorithms (新一代商用密码算法 ASIC 实现自评估指引, June 2026). All implementations use the same synthesis constraint template and pass static timing analysis at their own clock frequency. Differences from the guide: the clock frequency is the synthesis target (worst setup slack close to 0), with no frequency sweep; SRAM area is a {sram} estimate."
+        ]
+      ]
+    }
+  }
+}

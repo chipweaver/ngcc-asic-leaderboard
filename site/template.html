@@ -79,6 +79,8 @@ h1 { font-family: var(--mono); font-weight: 400; font-size: 60px; line-height: 1
 .toolbar .left { display: flex; align-items: center; flex-wrap: wrap; }
 .lv small { color: var(--muted); margin-left: 6px; font-size: 11px; }
 .lv[aria-selected="true"] small { color: var(--fg-2); }
+#opviews { margin-left: 10px; }
+#opviews[hidden] { display: none; }
 
 /* ---- board ---- */
 .frame { border: 1px solid var(--border); overflow-x: auto; }
@@ -110,6 +112,8 @@ tr.row[aria-expanded="true"] td.chev svg { transform: rotate(180deg); }
 /* ---- detail ---- */
 tr.detail > td { height: auto; padding: 6px 16px 26px 96px; background: var(--hover); white-space: normal; }
 .dgrid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 32px; }
+.dgrid.wide { grid-template-columns: auto 1fr; }          /* wider operation table: area and parameter set stack on the right */
+.dgrid.wide > :first-child { grid-row: span 2; }
 .dgrid h4 { margin: 0 0 10px; font-weight: 400; font-size: 11.5px; letter-spacing: .04em; color: var(--muted); }
 .share { display: flex; gap: 2px; height: 6px; margin: 4px 0 10px; }
 .share i { display: block; }
@@ -169,6 +173,9 @@ footer a { color: var(--muted); }
   .bar { width: 96px; }
   tr.detail > td { padding-left: 24px; }
   .dgrid { grid-template-columns: 1fr 1fr; }
+  .dgrid.wide { grid-template-columns: 1fr; }
+  .dgrid.wide > :first-child { grid-row: auto; }
+  .dgrid.wide .opsw { width: 0; min-width: 100%; overflow-x: auto; }   /* scrolls inside the detail instead of widening the board */
 }
 @media (max-width: 640px) {
   .wrap { padding: 0 16px; }
@@ -198,10 +205,11 @@ footer a { color: var(--muted); }
   thead th .u { display: none; }
   td.name .ps { display: block; margin-left: 0; font-size: 11.5px; line-height: 1.2; }
   td.name .fq { display: block; color: var(--muted); font-size: 11.5px; line-height: 1.2; }
+  td.name.brk { white-space: normal; }                                /* dotted names (YuanYang.DSA) may break after the dot */
   td.freq, th[data-key="freq"] { display: none; }
   html[lang="en"] thead th { font-size: 9.5px; }
   tr.detail > td { padding: 6px 12px 20px; }
-  .dgrid, .mgrid { grid-template-columns: 1fr; gap: 22px; }
+  .dgrid, .dgrid.wide, .mgrid { grid-template-columns: 1fr; gap: 22px; }
   .ops th { white-space: normal; height: auto; line-height: 1.25; padding-bottom: 4px; vertical-align: bottom; }
   .ops th, .ops td { padding-left: 10px; }
   .pareto { padding: 14px 8px 8px; }
@@ -244,7 +252,7 @@ footer a { color: var(--muted); }
 
   <section id="board">
     <div class="toolbar">
-      <div class="left"><span class="lab" data-i="level"></span><div class="group" role="tablist" id="levels"></div></div>
+      <div class="left"><span class="lab" data-i="level"></span><div class="group" role="tablist" id="levels"></div><div class="group" role="tablist" id="opviews" hidden></div></div>
       <div class="group" role="tablist" id="views">
         <button role="tab" data-view="table" data-i="viewTable"></button><button role="tab" data-view="pareto" data-i="viewPareto"></button>
       </div>
@@ -262,7 +270,7 @@ footer a { color: var(--muted); }
 
 <script>
 const D = /*DATA*/null;
-const M = D.meta, LV = Object.keys(D.levels);
+const M = D.meta, LV = [...new Set(D.boards.flatMap(b => Object.keys(b)))].sort((a, b) => a - b);
 // category configuration (operations, size fields, texts) and the site's category list [id, has results, names]
 const C = D.config, OPS = C.ops.map(o => [o.id, o.en]), CAT = D.cat, CATS = D.cats;
 // placeholders in the category texts: {process} {sram}
@@ -281,7 +289,7 @@ const T = {
     ctaMethod: '评估方法 ↓', ctaData: '下载数据 →',
     level: '经典安全强度等级（比特）', viewTable: '表格', viewPareto: '帕累托图',
     rank: '名次', alg: '算法', freq: '工作<wbr>频率', tput: '运算吞吐量', area: '面积', tpa: '吞面比', eff: '能效比',
-    ops: '核心操作', cycles: '时钟周期数', p95: 'P95', n: '样本数', lat: '运算延迟 ns', pw: '总功耗 mW',
+    ops: '核心操作', cycles: '时钟周期数', best: '最好情况', n: '样本数', lat: '运算延迟 ns', pw: '总功耗 mW',
     areaH: '综合后面积（kGE）', logic: '逻辑', sram: 'SRAM（CACTI 估算）', total: '合计',
     sizes: '尺寸（字节）', param: '参数集', others: '同等级其他参数集', impl: '查看实现 →',
     better: '↖ 更优', xAxis: '面积 kGE →',
@@ -298,7 +306,7 @@ const T = {
     ctaMethod: 'Methodology ↓', ctaData: 'Download data →',
     level: 'CLASSICAL SECURITY STRENGTH (BITS)', viewTable: 'TABLE', viewPareto: 'PARETO',
     rank: 'Rank', alg: 'Algorithm', freq: 'Frequency', tput: 'Throughput', area: 'Area', tpa: 'Throughput / area', eff: 'Energy efficiency',
-    ops: 'CORE OPERATIONS', cycles: 'Clock cycles', p95: 'P95', n: 'Samples', lat: 'Latency ns', pw: 'Total power mW',
+    ops: 'CORE OPERATIONS', cycles: 'Clock cycles', best: 'Best case', n: 'Samples', lat: 'Latency ns', pw: 'Total power mW',
     areaH: 'POST-SYNTHESIS AREA kGE', logic: 'Logic', sram: 'SRAM (CACTI estimate)', total: 'Total',
     sizes: 'SIZES bytes', param: 'PARAMETER SET', others: 'Other parameter sets at this level', impl: 'View implementation →',
     better: '↖ better', xAxis: 'Area kGE →',
@@ -312,8 +320,10 @@ const T = {
 
 const saved = store.get('ngcc-lb-lang');
 let lang = saved === 'zh' || saved === 'en' ? saved : (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en';
-let level = LV[0], view = 'table', sortKey = 'tput', asc = false, open = null;
+let level = LV[0], view = 'table', sortKey = 'tput', asc = false, open = null, vi = 0;
 const t = () => T[lang], ct = () => C.text[lang];
+// rows of the selected ranking view (KEM: one view; signature: Sign, Verify) at the selected level
+const rowsAt = () => D.boards[vi][level] || [];
 
 /* ---------- language & theme ---------- */
 function applyLang() {
@@ -351,7 +361,7 @@ function toolbar() {
     const b = document.createElement('button');
     b.className = 'lv'; b.setAttribute('role', 'tab');
     b.setAttribute('aria-selected', String(l === level)); b.tabIndex = l === level ? 0 : -1;
-    b.innerHTML = `${l}<small>${D.levels[l].length}</small>`;
+    b.innerHTML = `${l}<small>${(D.boards[vi][l] || []).length}</small>`;
     b.onclick = () => { level = l; open = null; board(); };
     b.onkeydown = e => {
       const j = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : -1;
@@ -359,6 +369,11 @@ function toolbar() {
     };
     box.appendChild(b);
   });
+  // operation toggle when the category ranks several views separately (signature: Sign | Verify)
+  const ob = document.getElementById('opviews');
+  ob.hidden = C.views.length < 2;
+  ob.innerHTML = C.views.map((v, i) => `<button role="tab" aria-selected="${i === vi}">${v.map(k => esc(C.ops.find(o => o.id === k)[lang])).join(' + ')}</button>`).join('');
+  ob.querySelectorAll('button').forEach((b, i) => b.onclick = () => { vi = i; board(); });
   document.querySelectorAll('#views button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.view === view)));
 }
 document.querySelectorAll('#views button').forEach(b => b.onclick = () => { view = b.dataset.view; board(); });
@@ -370,12 +385,12 @@ function detail(r) {
   const L = t(), total = OPS.reduce((s, [k]) => s + r.cyc[k], 0);
   const share = OPS.map(([k], i) => `<i style="flex:${r.cyc[k] / total};background:var(--op${i + 1})" title="${esc(C.ops[i][lang])} ${nf(100 * r.cyc[k] / total)}%"></i>`).join('');
   const rows = OPS.map(([k], i) => `<tr><td><span class="key" style="background:var(--op${i + 1})"></span>${esc(C.ops[i][lang])}</td>
-      <td class="r num">${nf(Math.round(r.cyc[k]))}</td>${C.show_p95 ? `<td class="r num">${nf(Math.round(r.p95[k]))}</td><td class="r num">${nf(r.n[k])}</td>` : ''}<td class="r num">${nf(r.cyc[k] / r.freq * 1000)}</td>
+      <td class="r num">${nf(Math.round(r.cyc[k]))}</td>${C.show_best ? `<td class="r num">${nf(r.best[k])}</td><td class="r num">${nf(r.n[k])}</td>` : ''}<td class="r num">${nf(r.cyc[k] / r.freq * 1000)}</td>
       <td class="r num">${r.power[k] == null ? '—' : nf(r.power[k], 1)}</td></tr>`).join('');
   const sz = C.sizes.filter(z => r.sizes[z.id] != null).map(z => `<div><dt>${esc(z[lang])}</dt><dd class="num">${nf(r.sizes[z.id])}</dd></div>`).join('');
-  return `<div class="dgrid">
+  return `<div class="dgrid${C.show_best ? ' wide' : ''}">
     <div><h4>${L.ops}</h4><div class="share" aria-hidden="true">${share}</div>
-      <table class="ops"><tr><th></th><th class="r">${L.cycles}</th>${C.show_p95 ? `<th class="r">${L.p95}</th><th class="r">${L.n}</th>` : ''}<th class="r">${L.lat}</th><th class="r">${L.pw}</th></tr>${rows}</table></div>
+      <div class="opsw"><table class="ops"><tr><th></th><th class="r">${L.cycles}</th>${C.show_best ? `<th class="r">${L.best}</th><th class="r">${L.n}</th>` : ''}<th class="r">${L.lat}</th><th class="r">${L.pw}</th></tr>${rows}</table></div></div>
     <div><h4>${L.areaH}</h4><dl class="kv">
         <div><dt>${L.logic}</dt><dd class="num">${nf(r.area.logic)}</dd></div>
         <div><dt>${L.sram}</dt><dd class="num">${nf(r.area.sram)}</dd></div>
@@ -388,8 +403,8 @@ function detail(r) {
 }
 
 function table(frame) {
-  const L = t(), data = D.levels[level];
-  data.forEach((r, i) => r.rank = i + 1);                  // payload arrives sorted by KEM throughput
+  const L = t(), data = rowsAt();
+  data.forEach((r, i) => r.rank = i + 1);                  // payload arrives sorted by the view's throughput
   const top = Math.max(...data.map(r => r.tput));
   const val = (r, k) => r[k] ?? -Infinity;
   const rows = data.slice().sort((a, b) => asc ? val(a, sortKey) - val(b, sortKey) : val(b, sortKey) - val(a, sortKey));
@@ -407,7 +422,7 @@ function table(frame) {
     const tr = document.createElement('tr');
     tr.className = 'row'; tr.tabIndex = 0; tr.setAttribute('aria-expanded', String(isOpen));
     tr.innerHTML = `<td class="rank c num">${r.rank}</td>
-      <td class="name">${esc(r.alg)}${r.short ? `<span class="ps">(${esc(r.short)})</span>` : ''}<span class="fq">${nf(r.freq)} MHz</span></td>
+      <td class="name${r.alg.includes('.') ? ' brk' : ''}">${esc(r.alg).replace(/\./g, '.<wbr>')}${r.short ? `<span class="ps">(${esc(r.short)})</span>` : ''}<span class="fq">${nf(r.freq)} MHz</span></td>
       <td class="r num freq">${nf(r.freq)}</td>
       <td class="r"><div class="tp"><span class="v num" style="color:var(--fg)">${nf(r.tput)}</span><div class="bar"><i style="width:${(100 * r.tput / top).toFixed(1)}%"></i></div></div></td>
       <td class="r num">${nf(r.kge)}</td>
@@ -444,7 +459,7 @@ function lticks(lo, hi, min, max) {
 const kfmt = v => v >= 1000 ? `${nf(v / 1000, v % 1000 ? 1 : 0)}K` : nf(v);
 
 function pareto(frame) {
-  const L = t(), pts = D.levels[level];
+  const L = t(), pts = rowsAt();
   if (pts.length < 3) { frame.innerHTML = `<div class="empty">${L.few(pts.length)}</div>`; return; }
   frame.innerHTML = `<div class="pareto"><svg role="img" aria-label="Pareto"></svg><div class="tip"></div><p class="pnote">${L.pnote}</p></div>`;
   const box = frame.querySelector('.pareto'), svg = box.querySelector('svg'), tip = box.querySelector('.tip');

@@ -1,0 +1,110 @@
+{
+  "algorithm": "YuanYang.DSA",
+  "version": "performance",
+  "ngcc_round": 1,
+  "frequency_mhz": 160,
+  "conditions": {
+    "process": "90 nm",
+    "sram_model": "CACTI 90 nm"
+  },
+  "area_kge": {
+    "logic": 2155.2,
+    "sram": 1660.1,
+    "total": 3815.4
+  },
+  "parameter_sets": [
+    {
+      "name": "YuanYang.DSA-512",
+      "level": 128,
+      "sizes_bytes": {
+        "pk": 738,
+        "sk": 15584,
+        "sig": 561
+      },
+      "cycles": {
+        "keygen": {
+          "mean": 175816370.05,
+          "min": 64952154,
+          "n": 100
+        },
+        "sign": {
+          "mean": 22433.31,
+          "min": 14428,
+          "n": 100
+        },
+        "verify": {
+          "mean": 1022.38,
+          "min": 1022,
+          "n": 100
+        }
+      },
+      "power_mw": {
+        "keygen": null,
+        "sign": null,
+        "verify": null
+      }
+    },
+    {
+      "name": "YuanYang.DSA-1024",
+      "level": 256,
+      "sizes_bytes": {
+        "pk": 1570,
+        "sk": 31264,
+        "sig": 1150
+      },
+      "cycles": {
+        "keygen": {
+          "mean": 185648965.66,
+          "min": 162411848,
+          "n": 100
+        },
+        "sign": {
+          "mean": 33571.75,
+          "min": 32037,
+          "n": 100
+        },
+        "verify": {
+          "mean": 1797.02,
+          "min": 1797,
+          "n": 100
+        }
+      },
+      "power_mw": {
+        "keygen": null,
+        "sign": null,
+        "verify": null
+      }
+    },
+    {
+      "name": "YuanYang.DSA-2048",
+      "level": 512,
+      "sizes_bytes": {
+        "pk": 3330,
+        "sk": 62720,
+        "sig": 2364
+      },
+      "cycles": {
+        "keygen": {
+          "mean": 1362555163.06,
+          "min": 425121394,
+          "n": 100
+        },
+        "sign": {
+          "mean": 105238.38,
+          "min": 63353,
+          "n": 100
+        },
+        "verify": {
+          "mean": 3412.0,
+          "min": 3412,
+          "n": 100
+        }
+      },
+      "power_mw": {
+        "keygen": null,
+        "sign": null,
+        "verify": null
+      }
+    }
+  ]
+}

@@ -17,11 +17,7 @@
       "en": "Decaps"
     }
   ],
-  "operation": [
-    "keygen",
-    "encaps",
-    "decaps"
-  ],
+  "views": [["keygen", "encaps", "decaps"]],
   "sizes": [
     {
       "id": "pk",
@@ -50,7 +46,7 @@
     384,
     512
   ],
-  "show_p95": false,
+  "show_best": false,
   "text": {
     "zh": {
       "doc": "密钥封装算法 · NGCC ASIC 排行榜",

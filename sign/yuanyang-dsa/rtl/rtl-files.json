@@ -1,0 +1,31 @@
+{
+  "files": [
+    "src/yy_romtab.sv",
+    "src/yy_mem_macros.sv",
+    "src/yy_fpu64.sv",
+    "src/yy_rv64_core.sv",
+    "src/yy_bus.sv",
+    "src/yy_ctrl.sv",
+    "src/yy_modmul.sv",
+    "src/yy_bfrow.sv",
+    "src/yy_twrom.sv",
+    "src/yy_lane.sv",
+    "src/yy_wide.sv",
+    "src/yy_pool.sv",
+    "src/yy_vfin.sv",
+    "src/yy_vunit.sv",
+    "src/yy_sfx.sv",
+    "src/yy_sunit.sv",
+    "src/yy_sm3.sv",
+    "src/yy_hunit.sv",
+    "src/yy_lunit.sv",
+    "src/yy_cunit_tab.sv",
+    "src/yy_cunit.sv",
+    "src/yy_ucode_rom.sv",
+    "src/yy_engine.sv",
+    "src/yy_dsa_top.sv"
+  ],
+  "incdirs": [
+    "src"
+  ]
+}

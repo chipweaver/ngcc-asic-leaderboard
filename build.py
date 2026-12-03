@@ -44,7 +44,8 @@ def check(cond, where, msg):
 def load_category(cdir):
     cfg = json.loads((cdir / 'category.json').read_text(encoding='utf-8'))
     op_ids = [o['id'] for o in cfg['ops']]
-    check(set(cfg['operation']) <= set(op_ids), cdir.name, 'operation lists unknown op ids')
+    # each view ranks by the summed mean cycles of its ops (KEM: one view of three ops; signature: Sign, Verify)
+    check(bool(cfg.get('views')) and all(v and set(v) <= set(op_ids) for v in cfg['views']), cdir.name, 'views list unknown op ids')
     for lang in ('zh', 'en'):
         check(all(k in cfg['text'].get(lang, {}) for k in ('doc', 'title', 'tagline', 'method')), cdir.name, f'text.{lang} incomplete')
     results = []
@@ -63,8 +64,8 @@ def load_category(cdir):
                 c = p.get('cycles', {}).get(op)
                 if check(c is not None, pw, f'cycles.{op} missing'):
                     check(c.get('mean', 0) > 0 and c.get('n', 0) > 0, pw, f'cycles.{op} needs mean > 0 and n > 0')
-                    if cfg.get('show_p95'):
-                        check(isinstance(c.get('p95'), (int, float)), pw, f'cycles.{op}.p95 missing')
+                    if cfg.get('show_best'):
+                        check(isinstance(c.get('min'), (int, float)) and 0 < c['min'] <= c['mean'], pw, f'cycles.{op}.min missing or above the mean')
             for s in cfg['sizes']:
                 check(s['id'] in p.get('sizes_bytes', {}), pw, f"sizes_bytes.{s['id']} missing")
         r['slug'] = rf.parent.name
@@ -75,8 +76,8 @@ def load_category(cdir):
     return cfg, results
 
 
-def board(cfg, results):
-    """One row per (level, algorithm): the parameter set with the highest throughput."""
+def board(cfg, results, view):
+    """One row per (level, algorithm): the parameter set with the highest throughput for the ops of one view."""
     rows = []
     for r in results:
         kge, f_mhz = r['area_kge']['total'], r['frequency_mhz']
@@ -85,14 +86,14 @@ def board(cfg, results):
                 continue                       # declared at a level that is not an NGCC level: kept in data, not ranked
             name = p['name']
             short = name[len(r['algorithm']) + 1:] if name.startswith((r['algorithm'] + '-', r['algorithm'] + '_')) else name
-            tput = f_mhz * 1e6 / sum(p['cycles'][op]['mean'] for op in cfg['operation'])
+            tput = f_mhz * 1e6 / sum(p['cycles'][op]['mean'] for op in view)
             rows.append(dict(
                 alg=r['algorithm'], slug=r['slug'], param=name, level=p['level'],
                 short='' if short == str(p['level']) else short,
                 freq=f_mhz, tput=tput, kge=kge, tpa=tput / kge,
                 eff=None,    # 能效比 ops/s/mW: left empty until power is measured under the guide's conditions
                 cyc={o['id']: p['cycles'][o['id']]['mean'] for o in cfg['ops']},
-                p95={o['id']: p['cycles'][o['id']].get('p95') for o in cfg['ops']},
+                best={o['id']: p['cycles'][o['id']].get('min') for o in cfg['ops']},
                 n={o['id']: p['cycles'][o['id']]['n'] for o in cfg['ops']},
                 area=r['area_kge'], sizes=p['sizes_bytes'], power=p.get('power_mw') or {},
             ))
@@ -140,7 +141,7 @@ def main():
             cat=cid, cats=nav, repo=REPO_URL, config=cfg,
             meta=dict(process=cond['process'], sram=cond['sram_model'],
                       date=today, algorithms=len({r['algorithm'] for r in results})),
-            levels=board(cfg, results),
+            boards=[board(cfg, results, v) for v in cfg['views']],
         )
         page = template.replace('/*FONTS*/', font_css).replace('/*TITLE*/', html.escape(cfg['text']['zh']['doc']))
         page = page.replace('/*DATA*/null', json.dumps(payload, ensure_ascii=False).replace('</', '<\\/'))
@@ -150,7 +151,8 @@ def main():
         public = dict(category=cid, generated=today,
                       results=[{k: v for k, v in r.items() if k != 'slug'} | {'id': r['slug']} for r in results])
         (out / 'data.json').write_text(json.dumps(public, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
-        print(f'{out}/index.html: {sum(len(v) for v in payload["levels"].values())} rows, levels {list(payload["levels"])}')
+        for v, b in zip(cfg['views'], payload['boards']):
+            print(f'{out}/index.html [{"+".join(v)}]: {sum(len(x) for x in b.values())} rows, levels {list(b)}')
 
     first = next(cid for cid, _ in CATEGORIES if cid in live)
     (OUT / 'index.html').write_text(
