@@ -277,6 +277,7 @@ const C = D.config, OPS = C.ops.map(o => [o.id, o.en]), CAT = D.cat, CATS = D.ca
 const fill = s => s.replace(/\{(process|sram)\}/g, (_, k) => M[k]);
 const nf = (x, d = 0) => x.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fq = f => nf(f, Number.isInteger(f) ? 0 : 1);  // clock frequency in MHz: one decimal when not whole
 const nm = s => s.replace(/(\d)nm/g, '$1 nm');
 const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
                 set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
@@ -422,8 +423,8 @@ function table(frame) {
     const tr = document.createElement('tr');
     tr.className = 'row'; tr.tabIndex = 0; tr.setAttribute('aria-expanded', String(isOpen));
     tr.innerHTML = `<td class="rank c num">${r.rank}</td>
-      <td class="name${r.alg.includes('.') ? ' brk' : ''}">${esc(r.alg).replace(/\./g, '.<wbr>')}${r.short ? `<span class="ps">(${esc(r.short)})</span>` : ''}<span class="fq">${nf(r.freq)} MHz</span></td>
-      <td class="r num freq">${nf(r.freq)}</td>
+      <td class="name${r.alg.includes('.') ? ' brk' : ''}">${esc(r.alg).replace(/\./g, '.<wbr>')}${r.short ? `<span class="ps">(${esc(r.short)})</span>` : ''}<span class="fq">${fq(r.freq)} MHz</span></td>
+      <td class="r num freq">${fq(r.freq)}</td>
       <td class="r"><div class="tp"><span class="v num" style="color:var(--fg)">${nf(r.tput)}</span><div class="bar"><i style="width:${(100 * r.tput / top).toFixed(1)}%"></i></div></div></td>
       <td class="r num">${nf(r.kge)}</td>
       <td class="r num">${nf(r.tpa, 1)}</td>

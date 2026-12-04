@@ -1,0 +1,8 @@
+// Exact qualified real-DRNG B adapter, private candidate names only.
+module aigis_matrix_thread_stream_b_received7_draft #(parameter integer THREAD_ID=0)(input wire clk,input wire rst_n,input wire cancel,input wire start,input wire[1:0]level,input wire[511:0]seed,
+ output wire finished,output wire error,output wire out_valid,input wire out_ready,
+ output wire[6:0]out_slot,output wire[8:0]out_index,output wire[31:0]out_value);
+ wire cv,cr,iv,ir,ov,orr,ol,dd,de,db,context_valid;wire[1:0]cm;wire[63:0]ci;wire[31:0]co,od;wire[7:0]id;wire[2:0]oc;wire[3:0]ok;wire[439:0]context_v;
+ aigis_matrix_stream_sampler_nonce_rom_trial_v1 #(.THREAD_ID(THREAD_ID))u_sampler(.clk(clk),.rst_n(rst_n),.cancel(cancel),.start(start),.level(level),.seed(seed),.finished(finished),.error(error),.out_valid(out_valid),.out_ready(out_ready),.out_slot(out_slot),.out_index(out_index),.out_value(out_value),.dr_cmd_valid_o(cv),.dr_cmd_ready_i(cr),.dr_cmd_mode_o(cm),.dr_cmd_inlen_o(ci),.dr_cmd_outlen_o(co),.dr_in_valid_o(iv),.dr_in_ready_i(ir),.dr_in_data_o(id),.dr_out_valid_i(ov),.dr_out_ready_o(orr),.dr_out_data_i(od),.dr_out_last_i(ol),.dr_out_count_i(oc),.dr_out_keep_i(ok),.dr_done_i(dd),.dr_error_i(de));
+ aigis_matrix_drng_mode12_payload_reset_count7_trial_v1 #(.WITH_HMAC(0),.OUT_BYTES(4),.RECEIVED_BITS(7))u_drng(.clk(clk),.rst_n(rst_n),.cancel(cancel),.cmd_valid(cv),.cmd_ready(cr),.cmd_mode(cm),.cmd_inlen(ci),.cmd_outlen(co),.in_valid(iv),.in_ready(ir),.in_data(id),.out_valid(ov),.out_ready(orr),.out_data(od),.out_last(ol),.out_count(oc),.out_keep(ok),.busy(db),.done(dd),.error(de),.context_v(context_v),.context_valid(context_valid));
+endmodule

@@ -1,0 +1,110 @@
+{
+  "algorithm": "Aigis-Sig+",
+  "version": "performance",
+  "ngcc_round": 1,
+  "frequency_mhz": 88.88888888888889,
+  "conditions": {
+    "process": "90 nm",
+    "sram_model": "CACTI 90 nm"
+  },
+  "area_kge": {
+    "logic": 3042.2,
+    "sram": 1418.0,
+    "total": 4460.1
+  },
+  "parameter_sets": [
+    {
+      "name": "Aigis-Sig+-I",
+      "level": 128,
+      "sizes_bytes": {
+        "pk": 928,
+        "sk": 2800,
+        "sig": 2015
+      },
+      "cycles": {
+        "keygen": {
+          "mean": 18446.1,
+          "min": 18192,
+          "n": 100
+        },
+        "sign": {
+          "mean": 77799.01,
+          "min": 26224,
+          "n": 100
+        },
+        "verify": {
+          "mean": 17995.66,
+          "min": 17973,
+          "n": 100
+        }
+      },
+      "power_mw": {
+        "keygen": null,
+        "sign": null,
+        "verify": null
+      }
+    },
+    {
+      "name": "Aigis-Sig+-II",
+      "level": 256,
+      "sizes_bytes": {
+        "pk": 1824,
+        "sk": 4976,
+        "sig": 4533
+      },
+      "cycles": {
+        "keygen": {
+          "mean": 34945.8,
+          "min": 34702,
+          "n": 100
+        },
+        "sign": {
+          "mean": 116195.9,
+          "min": 50027,
+          "n": 100
+        },
+        "verify": {
+          "mean": 34600.91,
+          "min": 34573,
+          "n": 100
+        }
+      },
+      "power_mw": {
+        "keygen": null,
+        "sign": null,
+        "verify": null
+      }
+    },
+    {
+      "name": "Aigis-Sig+-III",
+      "level": 512,
+      "sizes_bytes": {
+        "pk": 4672,
+        "sk": 8800,
+        "sig": 9134
+      },
+      "cycles": {
+        "keygen": {
+          "mean": 77598.79,
+          "min": 77490,
+          "n": 100
+        },
+        "sign": {
+          "mean": 309307.34,
+          "min": 119834,
+          "n": 100
+        },
+        "verify": {
+          "mean": 89770.61,
+          "min": 89573,
+          "n": 100
+        }
+      },
+      "power_mw": {
+        "keygen": null,
+        "sign": null,
+        "verify": null
+      }
+    }
+  ]
+}
