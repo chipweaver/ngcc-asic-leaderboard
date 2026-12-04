@@ -1,0 +1,21 @@
+{
+  "files": [
+    "src/scl_pkg.sv",
+    "src/scl_sram.sv",
+    "src/scl_keccak_core.sv",
+    "src/scl_keccak_hc.sv",
+    "src/scl_msgsrc.sv",
+    "src/scl_kc_hash.sv",
+    "src/scl_sampler.sv",
+    "src/scl_coef_writer.sv",
+    "src/scl_agen.sv",
+    "src/scl_rmw.sv",
+    "src/scl_kmac.sv",
+    "src/scl_apass.sv",
+    "src/scl_bwd.sv",
+    "src/scl_misc.sv",
+    "src/scl_core.sv",
+    "src/scloud_kem_top.sv"
+  ],
+  "incdirs": []
+}

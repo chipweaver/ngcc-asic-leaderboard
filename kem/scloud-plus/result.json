@@ -1,0 +1,104 @@
+{
+  "algorithm": "Scloud+",
+  "version": "performance",
+  "ngcc_round": 1,
+  "frequency_mhz": 250,
+  "conditions": {
+    "process": "90 nm",
+    "sram_model": "CACTI 90 nm"
+  },
+  "area_kge": {
+    "logic": 2383.3,
+    "sram": 464.4,
+    "total": 2847.7
+  },
+  "parameter_sets": [
+    {
+      "name": "Scloud+-128-SHAKE",
+      "level": 128,
+      "sizes_bytes": {
+        "pk": 6096,
+        "sk": 7440,
+        "ct": 6160,
+        "ss": 16
+      },
+      "cycles": {
+        "keygen": {
+          "mean": 2678,
+          "n": 10
+        },
+        "encaps": {
+          "mean": 4309,
+          "n": 10
+        },
+        "decaps": {
+          "mean": 3349,
+          "n": 10
+        }
+      },
+      "power_mw": {
+        "keygen": null,
+        "encaps": null,
+        "decaps": null
+      }
+    },
+    {
+      "name": "Scloud+-192-SHAKE",
+      "level": 192,
+      "sizes_bytes": {
+        "pk": 11456,
+        "sk": 13872,
+        "ct": 12645,
+        "ss": 24
+      },
+      "cycles": {
+        "keygen": {
+          "mean": 4778,
+          "n": 10
+        },
+        "encaps": {
+          "mean": 7918,
+          "n": 10
+        },
+        "decaps": {
+          "mean": 7174,
+          "n": 10
+        }
+      },
+      "power_mw": {
+        "keygen": null,
+        "encaps": null,
+        "decaps": null
+      }
+    },
+    {
+      "name": "Scloud+-256-SHAKE",
+      "level": 256,
+      "sizes_bytes": {
+        "pk": 16296,
+        "sk": 19680,
+        "ct": 17925,
+        "ss": 32
+      },
+      "cycles": {
+        "keygen": {
+          "mean": 9405.9,
+          "n": 10
+        },
+        "encaps": {
+          "mean": 13977.6,
+          "n": 10
+        },
+        "decaps": {
+          "mean": 12131.6,
+          "n": 10
+        }
+      },
+      "power_mw": {
+        "keygen": null,
+        "encaps": null,
+        "decaps": null
+      }
+    }
+  ]
+}
