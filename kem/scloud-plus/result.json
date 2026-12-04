@@ -2,15 +2,15 @@
   "algorithm": "Scloud+",
   "version": "performance",
   "ngcc_round": 1,
-  "frequency_mhz": 250,
+  "frequency_mhz": 285.7142857142857,
   "conditions": {
     "process": "90 nm",
     "sram_model": "CACTI 90 nm"
   },
   "area_kge": {
-    "logic": 2383.3,
+    "logic": 2442.1,
     "sram": 464.4,
-    "total": 2847.7
+    "total": 2906.6
   },
   "parameter_sets": [
     {
@@ -24,15 +24,15 @@
       },
       "cycles": {
         "keygen": {
-          "mean": 2678,
+          "mean": 2653,
           "n": 10
         },
         "encaps": {
-          "mean": 4309,
+          "mean": 4253,
           "n": 10
         },
         "decaps": {
-          "mean": 3349,
+          "mean": 3339,
           "n": 10
         }
       },
@@ -53,15 +53,15 @@
       },
       "cycles": {
         "keygen": {
-          "mean": 4778,
+          "mean": 4784,
           "n": 10
         },
         "encaps": {
-          "mean": 7918,
+          "mean": 7839,
           "n": 10
         },
         "decaps": {
-          "mean": 7174,
+          "mean": 7134,
           "n": 10
         }
       },
@@ -82,15 +82,15 @@
       },
       "cycles": {
         "keygen": {
-          "mean": 9405.9,
+          "mean": 9333.4,
           "n": 10
         },
         "encaps": {
-          "mean": 13977.6,
+          "mean": 13848.1,
           "n": 10
         },
         "decaps": {
-          "mean": 12131.6,
+          "mean": 12044.1,
           "n": 10
         }
       },

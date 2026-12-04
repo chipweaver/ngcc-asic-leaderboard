@@ -20,6 +20,7 @@ module scl_coef_writer (
     input  wire [7:0]   ct_base,
     output wire         busy,
     output reg  [11:0]  rows_done,  // rows whose words are all in memory
+    output reg  [7:0]   words_done, // CT words of the current row in memory
     output reg          mism,
     input  wire         i_valid,
     input  wire [6:0]   i_cnt,
@@ -110,7 +111,7 @@ module scl_coef_writer (
   // ---- output slots ----
   always @(posedge clk or negedge rst_n) begin
     if (!rst_n) begin
-      c0v <= 1'b0; c1v <= 1'b0; k0v <= 1'b0; k1v <= 1'b0; cmp_v2 <= 1'b0; rows_done <= 12'd0;
+      c0v <= 1'b0; c1v <= 1'b0; k0v <= 1'b0; k1v <= 1'b0; cmp_v2 <= 1'b0; rows_done <= 12'd0; words_done <= 8'd0;
     end else begin
       // CT port
       if (!c0v || cg) begin
@@ -140,6 +141,10 @@ module scl_coef_writer (
       // count when they end)
       if (start && !run) rows_done <= 12'd0;
       else if (cuse ? (cg && c0re) : run) rows_done <= cuse ? rows_done + 12'd1 : rowi;
+      // CT words are granted in row order: words_done counts the current row's granted words
+      if (start && !run) words_done <= 8'd0;
+      else if (cg && c0re) words_done <= 8'd0;
+      else if (cg && c0we) words_done <= words_done + 8'd1;
     end
   end
 

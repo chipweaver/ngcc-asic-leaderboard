@@ -99,7 +99,7 @@ module scl_core #(parameter NR = 32) (
   reg         sm_go, sm_cont; reg [3:0] sm_bd; reg [16:0] sm_cnt;
   reg         wr_go; reg [2:0] wr_mode; reg [11:0] wr_rl, wr_rows; reg [11:0] wr_kb; reg [7:0] wr_cb;
   wire        sm_busy, so_v, so_r; wire [6:0] so_c, so_lim; wire [127:0] so_d;
-  wire        wr_busy, wr_mism, wk_en; wire [11:0] wk_a; wire [127:0] wk_d; wire [11:0] wr_rdone;
+  wire        wr_busy, wr_mism, wk_en; wire [11:0] wk_a; wire [127:0] wk_d; wire [11:0] wr_rdone; wire [7:0] wr_wdone;
   wire        wc_en, wc_we; wire [3:0] wc_b; wire [7:0] wc_a; wire [127:0] wc_d;
   wire        wc_gnt, wk_gnt;
   reg  [3:0]  wc_b_q;
@@ -107,7 +107,7 @@ module scl_core #(parameter NR = 32) (
     .x_valid(kh_xv), .x_data(kh_xd), .x_two(kh_x2), .x_ready(x_ready),
     .o_valid(so_v), .o_cnt(so_c), .o_coef(so_d), .o_lim(so_lim), .o_ready(so_r));
   scl_coef_writer u_wr (.clk(clk), .rst_n(rst_n), .start(wr_go), .mode(wr_mode), .rowlen(wr_rl), .rows(wr_rows),
-    .key_base(wr_kb), .ct_base(wr_cb), .busy(wr_busy), .rows_done(wr_rdone), .mism(wr_mism),
+    .key_base(wr_kb), .ct_base(wr_cb), .busy(wr_busy), .rows_done(wr_rdone), .words_done(wr_wdone), .mism(wr_mism),
     .i_valid(so_v), .i_cnt(so_c), .i_coef(so_d), .i_lim(so_lim), .i_ready(so_r),
     .kw_en(wk_en), .kw_addr(wk_a), .kw_data(wk_d),
     .cw_en(wc_en), .cw_we(wc_we), .cw_bank(wc_b), .cw_addr(wc_a), .cw_data(wc_d), .c_rdata(c_rdata[128*wc_b_q +: 128]),
@@ -126,6 +126,9 @@ module scl_core #(parameter NR = 32) (
     .k_init(ak_init), .k_init_state(ak_is), .k_perm(ak_perm), .k_stall(ak_stall), .k_shift(ak_shift), .k_shift2(ak_shift2),
     .k_busy(kc_busy[0]), .k_done(kc_done[0]), .k_at_last(kc_atl[0]), .k_lane01(kc_l01), .k_lane23(kc_l23));
   reg         ap_go; reg [2:0] ap_mode;
+  reg         apl;           // the matrix pass of this operation has been launched
+  wire [11:0] e_grp;
+  wire [7:0]  sp_rdy;
   reg         e1done;
   wire        ap_busy, ap_mism, apk_we; wire [1:0] apk_hwe; wire [11:0] apk_a; wire [127:0] apk_d;
   wire [15:0] apc_en, apc_we, apc_free; wire [127:0] apc_a; wire [2047:0] apc_d;
@@ -134,8 +137,8 @@ module scl_core #(parameter NR = 32) (
     .g_start(ag_start), .g_ngroups(ag_ng), .g_busy(ag_busy), .g_v(ag_v), .g_w(ag_w), .g_half(ag_half), .g_last(ag_last), .g_pop(ag_pop),
     .k_en(apk_en), .k_we(apk_we), .k_hwe(apk_hwe), .k_addr(apk_a), .k_wdata(apk_d), .k_rdata(k_rdata), .bwp(ap_bwp),
     .c_en(apc_en), .c_we(apc_we), .c_addr(apc_a), .c_wdata(apc_d), .c_rdata(c_rdata),
-    .c_busy(wc_en ? (16'd1 << wc_b) : 16'd0), .e_groups(ke_run ? wr_rdone : 12'hfff),
-    .e1_ready(e1done), .c_free(apc_free));
+    .c_busy(wc_en ? (16'd1 << wc_b) : 16'd0), .e_groups(e_grp),
+    .e1_ready(e1done), .sp_rdy(sp_rdy), .c_free(apc_free));
   assign      a_mode = ap_busy && (ap_mode <= 3'd2);   // matrix passes own the generator cores
 
   // ---- Keccak generator cores (one per row) ----
@@ -176,7 +179,7 @@ module scl_core #(parameter NR = 32) (
     Q_IDLE = 5'd0,
     Q_KZ = 5'd1, Q_KA = 5'd2, Q_KF = 5'd3, Q_KS = 5'd4, Q_KTL = 5'd5, Q_KSEED = 5'd6, Q_KAP = 5'd7,
     Q_EM = 5'd8, Q_EH = 5'd9, Q_EG = 5'd10, Q_EF = 5'd11, Q_ESP = 5'd12, Q_ESEED = 5'd13, Q_EAP = 5'd14,
-    Q_EFIN = 5'd15, Q_EK = 5'd16, Q_ESS = 5'd17,
+    Q_EFIN = 5'd15, Q_ESS = 5'd17,
     Q_DC1S = 5'd18, Q_DBD = 5'd19, Q_DG = 5'd20, Q_DF = 5'd21, Q_DSP = 5'd22, Q_DSEED = 5'd23, Q_DAP = 5'd24,
     Q_DFIN = 5'd25, Q_DKZ = 5'd26, Q_DSS = 5'd27, Q_DONE = 5'd28;
   reg  [4:0]  q;
@@ -193,6 +196,18 @@ module scl_core #(parameter NR = 32) (
 
   assign q_cp   = (q == Q_DBD);
   assign ke_run = (q == Q_KAP) && (kst == KS_E);
+  // KeyGen E groups in the CT E words: none while S is sampled (the pass may already run) and
+  // until the E writer has restarted its count; all once the E stream has finished
+  assign e_grp  = (q == Q_KS || (q == Q_KAP && kst == KS_NONE)) ? 12'd0 :
+                  ke_run ? (wr_go ? 12'd0 : wr_rdone) : 12'hfff;
+  // S / S' sampling: the pass starts once every row but the last is stored and reads the last
+  // row's words as the writer stores them (D-R4-04)
+  wire [11:0] samp_rows = (q == Q_KS) ? {7'd0, nbar} : {7'd0, mbar};
+  wire        samp_st   = (q == Q_KS) || (q == Q_ESP) || (q == Q_DSP);
+  assign sp_rdy = !samp_st ? 8'hff : (ph == 2'd0 || wr_go) ? 8'd0 :
+                  (wr_rdone >= samp_rows) ? 8'hff : (wr_rdone + 12'd1 == samp_rows) ? wr_wdone : 8'd0;
+  wire        ap_early  = samp_st && ph == 2'd1 && !wr_go && !apl && (wr_rdone + 12'd1 >= samp_rows) &&
+                          !mi_busy && !mi_go;
   wire is_pass  = (q == Q_EAP) || (q == Q_DAP);
   wire any_busy = kh_busy || ms_busy || sm_busy || wr_busy || ap_busy || bd_busy || mi_busy || cs0v || cs1v;
   assign rnd_ready = (q == Q_KZ) || (q == Q_KA) || (q == Q_EM);
@@ -220,7 +235,7 @@ module scl_core #(parameter NR = 32) (
       Q_ESP, Q_DSP: seg(0, SK_KEY, ba(KW_R1), {9'd0, hb}, 24'd0);
       Q_EAP, Q_DAP: if (est == ES_K) begin seg(0, SK_CONST, 16'd0, 17'd1, 24'h4b); seg(1, SK_KEY, ba(w_k), {9'd0, hb}, 24'd0); seg(2, SK_KEY, ba(w_ctc), ctl, 24'd0); end
                     else seg(0, SK_KEY, ba(w_r2), {9'd0, hb}, 24'd0);
-      Q_EK: begin seg(0, SK_CONST, 16'd0, 17'd1, 24'h4b); seg(1, SK_KEY, ba(w_k), {9'd0, hb}, 24'd0); seg(2, SK_CT, 16'd0, 17'd0, 24'd0); end
+      Q_EFIN: begin seg(0, SK_CONST, 16'd0, 17'd1, 24'h4b); seg(1, SK_KEY, ba(w_k), {9'd0, hb}, 24'd0); seg(2, SK_CT, 16'd0, 17'd0, 24'd0); end
       Q_DKZ: begin seg(0, SK_CONST, 16'd0, 17'd1, 24'h4b); seg(1, SK_KEY, ba(w_z), {9'd0, hb}, 24'd0); seg(2, SK_KEY, ba(w_ctc), ctl, 24'd0); end
       Q_DBD: seg(0, SK_CT, 16'd0, 17'd0, 24'd0);
       default: ;
@@ -228,7 +243,7 @@ module scl_core #(parameter NR = 32) (
   end
 
   wire is_hash_fixed = (q == Q_KF) || (q == Q_EH) || (q == Q_EG) || (q == Q_DG) || (q == Q_EF) ||
-                       (q == Q_DF) || (q == Q_EK) || (q == Q_DKZ);
+                       (q == Q_DF) || (q == Q_DKZ);
   wire is_samp = (q == Q_KS) || (q == Q_ESP) || (q == Q_DSP);
 
   // XOF stream on the current message (sampling)
@@ -252,7 +267,7 @@ module scl_core #(parameter NR = 32) (
       q <= Q_IDLE; ph <= 2'd0; fin <= 1'b0; klim_en <= 1'b0;
       ms_go_c <= 1'b0; kh_go <= 1'b0; hx_stop <= 1'b0;
       sm_go <= 1'b0; wr_go <= 1'b0; ap_go <= 1'b0; bd_go <= 1'b0; mi_go <= 1'b0; spend <= 1'b0; fail <= 1'b0;
-      kst <= KS_NONE; est <= ES_DONE; e1done <= 1'b0;
+      kst <= KS_NONE; est <= ES_DONE; e1done <= 1'b0; apl <= 1'b0;
     end else begin
       fin <= 1'b0; ms_go_c <= 1'b0; kh_go <= 1'b0; hx_stop <= 1'b0;
       sm_go <= 1'b0; wr_go <= 1'b0; ap_go <= 1'b0; bd_go <= 1'b0; mi_go <= 1'b0;
@@ -260,6 +275,7 @@ module scl_core #(parameter NR = 32) (
       case (q)
         Q_IDLE: if (go) begin
           cop <= op; clv <= lvl; rcnt <= 5'd0; ph <= 2'd0; fail <= 1'b0; kst <= KS_NONE; est <= ES_DONE; e1done <= 1'b0;
+          apl <= 1'b0;
           q <= (op == 2'd0) ? Q_KZ : (op == 2'd1) ? Q_EM : Q_DC1S;
         end
         Q_KZ, Q_KA, Q_EM: if (rbeat) begin
@@ -272,7 +288,7 @@ module scl_core #(parameter NR = 32) (
           spend <= ~spend;
           if (spend) begin
             seedA <= k_rdata; ph <= 2'd0;
-            q <= (q == Q_KSEED) ? Q_KAP : (q == Q_ESEED) ? Q_EAP : Q_DAP;
+            q <= (q == Q_KSEED) ? Q_KS : (q == Q_ESEED) ? Q_ESP : Q_DSP;
           end
         end
         default: begin
@@ -285,7 +301,6 @@ module scl_core #(parameter NR = 32) (
                 Q_EG: launch_f({hb, 1'b0}, KW_RK);
                 Q_DG: begin launch_f({hb, 1'b0}, KW_RK); mi_go <= 1'b1; mi_op <= 3'd0; end
                 Q_EF, Q_DF: launch_f({hb, 1'b0}, KW_R1);
-                Q_EK: launch_f({2'd0, ssb}, KW_KK);
                 Q_DKZ: launch_f({2'd0, ssb}, KW_KZ);
                 default: ;
               endcase
@@ -301,14 +316,14 @@ module scl_core #(parameter NR = 32) (
                 Q_KAP: begin
                   // E (r2) -> CT E words while the pass runs; the pass reads a group's E words
                   // once the writer has stored them
-                  ap_go <= 1'b1; ap_mode <= 3'd0; kst <= KS_E;
+                  kst <= KS_E;
                   launch_x;
                   sm_go <= 1'b1; sm_cont <= 1'b0; sm_bd <= ebd; sm_cnt <= n * nbar;
                   wr_go <= 1'b1; wr_mode <= 3'd1; wr_rl <= {2'd0, nbar, 5'd0}; wr_rows <= {5'd0, n[11:5]}; wr_cb <= CW_E;
                 end
                 Q_EAP, Q_DAP: begin
                   // E1 (r2) -> CT bank tails, E2 -> KEY, during the pass; the last group adds E1
-                  ap_go <= 1'b1; ap_mode <= (q == Q_EAP) ? 3'd1 : 3'd2; est <= ES_E1; e1done <= 1'b0;
+                  est <= ES_E1; e1done <= 1'b0;
                   launch_x;
                   sm_go <= 1'b1; sm_cont <= 1'b0; sm_bd <= ebd; sm_cnt <= n * mbar;
                   wr_go <= 1'b1; wr_mode <= 3'd2; wr_rl <= n; wr_rows <= {7'd0, mbar}; wr_cb <= CW_E1;
@@ -316,7 +331,9 @@ module scl_core #(parameter NR = 32) (
                 Q_DBD: begin bd_go <= 1'b1; ms_go_c <= 1'b1; end      // decode and ct copy
                 Q_DC1S: begin ap_go <= 1'b1; ap_mode <= 3'd4; end
                 Q_KTL: begin mi_go <= 1'b1; mi_op <= 3'd3; mi_src <= KW_SEEDA; mi_dst <= w_tail; mi_nw <= 5'd1; end
-                Q_EFIN: begin mi_go <= 1'b1; mi_op <= 3'd1; end
+                // C2 = C2acc + E2 written while K(k||ct) absorbs k||C1; the message source
+                // reads the C2 words once the misc engine has finished (CT grant below)
+                Q_EFIN: begin mi_go <= 1'b1; mi_op <= 3'd1; launch_f({2'd0, ssb}, KW_KK); end
                 Q_DFIN: begin mi_go <= 1'b1; mi_op <= 3'd2; end
                 Q_ESS: begin mi_go <= 1'b1; mi_op <= 3'd4; mi_sel <= 1'b0; end
                 Q_DSS: begin mi_go <= 1'b1; mi_op <= 3'd4; mi_sel <= fail; end
@@ -324,8 +341,12 @@ module scl_core #(parameter NR = 32) (
               endcase
             end
           end else begin
+            if (ap_early) begin
+              apl <= 1'b1; ap_go <= 1'b1;
+              ap_mode <= (q == Q_KS) ? 3'd0 : (q == Q_ESP) ? 3'd1 : 3'd2;
+            end
             if (is_samp) begin
-              if (!sm_busy && !wr_busy && !sm_go && !wr_go) begin
+              if (!sm_busy && !wr_busy && !sm_go && !wr_go && apl) begin
                 if (!hx_stop && kh_busy) hx_stop <= 1'b1;
                 else if (!kh_busy && !ms_busy) begin q <= next_q(q); ph <= 2'd0; spend <= 1'b0; end
               end
@@ -356,8 +377,8 @@ module scl_core #(parameter NR = 32) (
                 ES_K: if (!kh_busy && !ms_busy && !kh_go && !ms_go_c) est <= ES_DONE;
                 default: ;
               endcase
-            end else if (q == Q_DG ? (!kh_busy && !ms_busy && !kh_go && !ms_go_c)
-                                   : (!any_busy && !gos)) begin
+            end else if ((q == Q_DG || q == Q_DF) ? (!kh_busy && !ms_busy && !kh_go && !ms_go_c)
+                                                  : (!any_busy && !gos)) begin
               ph <= 2'd0; spend <= 1'b0;
               if (q == Q_DAP) fail <= ap_mism;
               if (q == Q_DFIN) begin
@@ -373,11 +394,11 @@ module scl_core #(parameter NR = 32) (
 
   function automatic [4:0] next_q(input [4:0] s);
     case (s)
-      Q_KF: next_q = Q_KS;   Q_KS: next_q = Q_KTL;  Q_KTL: next_q = Q_KSEED;  Q_KAP: next_q = Q_DONE;
-      Q_EH: next_q = Q_EG;   Q_EG: next_q = Q_EF;   Q_EF: next_q = Q_ESP;  Q_ESP: next_q = Q_ESEED;
-      Q_EAP: next_q = Q_EFIN; Q_EFIN: next_q = Q_EK; Q_EK: next_q = Q_ESS;  Q_ESS: next_q = Q_DONE;
-      Q_DC1S: next_q = Q_DBD; Q_DBD: next_q = Q_DG; Q_DG: next_q = Q_DF;  Q_DF: next_q = Q_DSP;
-      Q_DSP: next_q = Q_DSEED; Q_DAP: next_q = Q_DFIN; Q_DKZ: next_q = Q_DSS; Q_DSS: next_q = Q_DONE;
+      Q_KF: next_q = Q_KTL;  Q_KTL: next_q = Q_KSEED;  Q_KS: next_q = Q_KAP;  Q_KAP: next_q = Q_DONE;
+      Q_EH: next_q = Q_EG;   Q_EG: next_q = Q_EF;   Q_EF: next_q = Q_ESEED;  Q_ESP: next_q = Q_EAP;
+      Q_EAP: next_q = Q_EFIN; Q_EFIN: next_q = Q_ESS; Q_ESS: next_q = Q_DONE;
+      Q_DC1S: next_q = Q_DBD; Q_DBD: next_q = Q_DG; Q_DG: next_q = Q_DF;  Q_DF: next_q = Q_DSEED;
+      Q_DSP: next_q = Q_DAP; Q_DAP: next_q = Q_DFIN; Q_DKZ: next_q = Q_DSS; Q_DSS: next_q = Q_DONE;
       default: next_q = Q_DONE;
     endcase
   endfunction
@@ -408,9 +429,11 @@ module scl_core #(parameter NR = 32) (
     end
   end
   assign      ms_kgnt = cp_free && !cp_en;
-  // CT priority per bank: pass > decoder > writer > misc > message source
-  assign      wc_gnt  = !(apc_en[wc_b] || bdc_en[wc_b]);
-  assign      ms_cgnt = !(apc_en[ms_cb] || bdc_en[ms_cb] || (wc_use && wc_b == ms_cb) || mic_en[ms_cb]);
+  // CT priority per bank: pass > decoder > misc > writer > message source (misc writes without a
+  // grant; the writer holds its word until granted)
+  assign      wc_gnt  = !(apc_en[wc_b] || bdc_en[wc_b] || mic_en[wc_b]);
+  assign      ms_cgnt = !(apc_en[ms_cb] || bdc_en[ms_cb] || (wc_use && wc_b == ms_cb) || mic_en[ms_cb]) &&
+                        !(q == Q_EFIN && (mi_busy || mi_go) && ms_cb == 4'd0 && ms_ca[7:6] == 2'b11);
   integer b;
   always @(*) begin
     k_en = 1'b0; k_we = 1'b0; k_hwe = 2'b11; k_addr = 12'd0; k_wdata = 128'd0;
@@ -427,8 +450,8 @@ module scl_core #(parameter NR = 32) (
       c_en[b] = 1'b0; c_we[b] = 1'b0; c_addr[8*b +: 8] = 8'd0; c_wdata[128*b +: 128] = 128'd0;
       if (apc_en[b]) begin c_en[b] = 1'b1; c_we[b] = apc_we[b]; c_addr[8*b +: 8] = apc_a[8*b +: 8]; c_wdata[128*b +: 128] = apc_d[128*b +: 128]; end
       else if (bdc_en[b]) begin c_en[b] = 1'b1; c_we[b] = bdc_we[b]; c_addr[8*b +: 8] = bdc_a[8*b +: 8]; c_wdata[128*b +: 128] = bdc_d[128*b +: 128]; end
-      else if (wc_en && wc_b == b) begin c_en[b] = 1'b1; c_we[b] = wc_we; c_addr[8*b +: 8] = wc_a; c_wdata[128*b +: 128] = wc_d; end
       else if (mic_en[b]) begin c_en[b] = 1'b1; c_we[b] = mic_we[b]; c_addr[8*b +: 8] = mic_a[8*b +: 8]; c_wdata[128*b +: 128] = mic_d[128*b +: 128]; end
+      else if (wc_en && wc_b == b) begin c_en[b] = 1'b1; c_we[b] = wc_we; c_addr[8*b +: 8] = wc_a; c_wdata[128*b +: 128] = wc_d; end
       else if (ms_cen && ms_cb == b) begin c_en[b] = 1'b1; c_addr[8*b +: 8] = ms_ca; end
     end
   end
