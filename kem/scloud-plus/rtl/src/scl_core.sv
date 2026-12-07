@@ -105,7 +105,8 @@ module scl_core #(parameter NR = 32) (
   reg  [3:0]  wc_b_q;
   scl_sampler u_sm (.clk(clk), .rst_n(rst_n), .start(sm_go), .cont(sm_cont), .bd(sm_bd), .count(sm_cnt), .busy(sm_busy),
     .x_valid(kh_xv), .x_data(kh_xd), .x_two(kh_x2), .x_ready(x_ready),
-    .o_valid(so_v), .o_cnt(so_c), .o_coef(so_d), .o_lim(so_lim), .o_ready(so_r));
+    .o_valid(so_v), .o_cnt(so_c), .o_coef(so_d), .o_lim(so_lim), .o_ready(so_r),
+    .rowlen(wr_rl), .ten(wr_mode == 3'd4 || wr_mode == 3'd5));
   scl_coef_writer u_wr (.clk(clk), .rst_n(rst_n), .start(wr_go), .mode(wr_mode), .rowlen(wr_rl), .rows(wr_rows),
     .key_base(wr_kb), .ct_base(wr_cb), .busy(wr_busy), .rows_done(wr_rdone), .words_done(wr_wdone), .mism(wr_mism),
     .i_valid(so_v), .i_cnt(so_c), .i_coef(so_d), .i_lim(so_lim), .i_ready(so_r),

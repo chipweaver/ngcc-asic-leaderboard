@@ -23,8 +23,10 @@ module scl_sampler (
     output wire         o_valid,
     output wire [6:0]   o_cnt,     // 1..64
     output wire [127:0] o_coef,    // coef i in [2i+1:2i]
-    input  wire [6:0]   o_lim,     // writer limit (1..64)
-    input  wire         o_ready
+    input  wire [6:0]   o_lim,     // writer limit (1..64); simulation cross-check only
+    input  wire         o_ready,
+    input  wire [11:0]  rowlen,    // the writer's row length and 10-bit mode of the job started with 'start'
+    input  wire         ten
 );
   reg  [255:0] ib;
   reg  [8:0]   ibn;
@@ -101,7 +103,7 @@ module scl_sampler (
 
   // ---------- output ----------
   wire [6:0]  mx   = rej ? 7'd16 : (md == 4'd2) ? 7'd64 : 7'd32;
-  wire [6:0]  lim  = (o_lim > mx) ? mx : o_lim;
+
   // lmx = min(left, mx), registered with left
   function automatic [6:0] mxf(input [3:0] m);
     mxf = ((m == 4'd6) || (m == 4'd12)) ? 7'd16 : (m == 4'd2) ? 7'd64 : 7'd32;
@@ -110,7 +112,15 @@ module scl_sampler (
     lmxf = (l < {10'd0, x}) ? l[6:0] : x;
   endfunction
   reg  [6:0]  lmx;
-  wire [6:0]  cap  = (lmx < lim) ? lmx : lim;
+  // cap = min(left, mx, writer limit) is held in a register: the sampler tracks the writer's row
+  // remainder itself (the writer limit is min(row left, 12 or 64)), so the next cap is formed from
+  // this cycle's count and the writer limit is not on the buffer-shift path
+  function automatic [6:0] limf(input [11:0] rl, input tn);
+    reg [6:0] lm; begin lm = tn ? 7'd12 : 7'd64; limf = (rl < {5'd0, lm}) ? rl[6:0] : lm; end
+  endfunction
+  function automatic [6:0] min7(input [6:0] a, input [6:0] b); min7 = (a < b) ? a : b; endfunction
+  reg  [11:0] rl_left, rl_len; reg ten_q; reg [6:0] capq;
+  wire [6:0]  cap  = capq;
   wire [8:0]  need = rej ? ((md == 4'd6) ? 9'd96 : 9'd128) : ((md == 4'd2) ? 9'd64 : 9'd128);
   wire [8:0]  dneed = (md == 4'd2) ? {1'd0, cap, 1'b0} : {cap, 2'b00};
   wire        d_ok = !rej && (ibn >= dneed) && (cap != 7'd0);
@@ -147,6 +157,8 @@ module scl_sampler (
     end else begin
       if (start && !run) begin
         run <= 1'b1; md <= bd; left <= count; lmx <= lmxf(count, mxf(bd));
+        rl_len <= rowlen; rl_left <= rowlen; ten_q <= ten;
+        capq <= min7(lmxf(count, mxf(bd)), limf(rowlen, ten));
         if (!cont) begin ibn <= 9'd0; abn <= 7'd0; pend <= 1'b0; pend2 <= 1'b0; end
       end else if (run || pend || pend2) begin : step
         reg [255:0] nb; reg [127:0] na; reg [6:0] nan;
@@ -163,11 +175,29 @@ module scl_sampler (
         pend2 <= pend; q_b <= accb; q_n <= accn;
         pend <= r_step;
         if (r_step) begin p_acc <= c_acc; p_bit <= c_bit; end
-        if (take) begin
+        if (take) begin : tk
+          reg [11:0] rl_n;
+          rl_n = (rl_left == {5'd0, o_cnt}) ? rl_len : rl_left - {5'd0, o_cnt};
+          rl_left <= rl_n;
+          capq <= min7(lmxf(left - {10'd0, o_cnt}, mx), limf(rl_n, ten_q));
           left <= left - {10'd0, o_cnt}; lmx <= lmxf(left - {10'd0, o_cnt}, mx);
           if (left == {10'd0, o_cnt}) run <= 1'b0;
         end
       end
     end
   end
+`ifndef SYNTHESIS
+  // cross-check on every accepted output: the applied cap equals min(left, mode cap, writer limit),
+  // the reference formed combinationally from this cycle's left and mode cap (not from the registered
+  // cap state) and the writer's own limit o_lim = min(row coefficients left, 12 or 64)
+  integer cap_err = 0;
+  integer cap_chk = 0;
+  always @(posedge clk) if (rst_n && take) begin
+    cap_chk = cap_chk + 1;
+    if (capq != min7(lmxf(left, mx), o_lim)) begin
+      cap_err = cap_err + 1;
+      $display("SAMPLER_CAP_MISMATCH t=%0t capq=%0d left=%0d mx=%0d o_lim=%0d", $time, capq, left, mx, o_lim);
+    end
+  end
+`endif
 endmodule

@@ -2,15 +2,15 @@
   "algorithm": "Scloud+",
   "version": "performance",
   "ngcc_round": 1,
-  "frequency_mhz": 285.7142857142857,
+  "frequency_mhz": 333.3333333333333,
   "conditions": {
     "process": "90 nm",
     "sram_model": "CACTI 90 nm"
   },
   "area_kge": {
-    "logic": 2442.1,
+    "logic": 2560.4,
     "sram": 464.4,
-    "total": 2906.6
+    "total": 3024.8
   },
   "parameter_sets": [
     {
@@ -32,7 +32,7 @@
           "n": 10
         },
         "decaps": {
-          "mean": 3339,
+          "mean": 3376,
           "n": 10
         }
       },
@@ -61,7 +61,7 @@
           "n": 10
         },
         "decaps": {
-          "mean": 7134,
+          "mean": 7242,
           "n": 10
         }
       },
@@ -90,7 +90,7 @@
           "n": 10
         },
         "decaps": {
-          "mean": 12044.1,
+          "mean": 12152.1,
           "n": 10
         }
       },

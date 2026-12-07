@@ -212,7 +212,7 @@ module scl_bwd #(
           i_kind = K_UN; i_blk = b;
         end
       endcase
-    end else if (st == S_DEL && dj != ncx) begin
+    end else if (st == S_DEL && dj < ncx) begin
       ra_en = 4'd1 << dj[2:1];
       ra_off[dj[2:1]] = {3'd0, dj[5:3]};
       i_kind = K_DEL; i_j = dj[5:0];
@@ -228,15 +228,27 @@ module scl_bwd #(
   always @(posedge clk) begin
     m1_blk <= i_blk; m1_h <= i_h; m1_P <= i_P; m1_tk <= i_tk; m1_j <= i_j;
   end
+  // read-data stage: the bank-selected CT read words and the issue metadata are registered once
+  // more (m2) before the datapath uses them; drains are one cycle longer
+  reg  [2:0] m2_kind; reg [2:0] m2_blk; reg [1:0] m2_h; reg [1:0] m2_P; reg m2_tk; reg [5:0] m2_j;
+  always @(posedge clk or negedge rst_n) begin
+    if (!rst_n) m2_kind <= K_NONE;
+    else m2_kind <= m1_kind;
+  end
+  always @(posedge clk) begin
+    m2_blk <= m1_blk; m2_h <= m1_h; m2_P <= m1_P; m2_tk <= m1_tk; m2_j <= m1_j;
+  end
 
   // read data of both ports (4 words each)
-  reg [511:0] rdA, rdB;
+  reg [511:0] rdA_c, rdB_c;
   always @(*) begin
     for (k = 0; k < 4; k = k + 1) begin
-      rdA[128 * k +: 128] = c_rdata[128 * bank_of(ga, k[1:0]) +: 128];
-      rdB[128 * k +: 128] = c_rdata[128 * bank_of(gb, k[1:0]) +: 128];
+      rdA_c[128 * k +: 128] = c_rdata[128 * bank_of(ga, k[1:0]) +: 128];
+      rdB_c[128 * k +: 128] = c_rdata[128 * bank_of(gb, k[1:0]) +: 128];
     end
   end
+  reg [511:0] rdA, rdB;
+  always @(posedge clk) begin rdA <= rdA_c; rdB <= rdB_c; end
 
   // ---------------------------------------------------------------- ZP / CB / UN / PF stage
   // pass-descriptor terms of this stage, registered (the descriptor is set at least one cycle
@@ -289,8 +301,8 @@ module scl_bwd #(
       cr = ap[23:0] + hr - hi;
       ci = ap[47:24] + hr + hi;
       u = (s_q2 && j[2]) ? dec1[25] : dec0[25];
-      ty = s_qxnz ? (s_jz[k] == u) : m1_tk;
-      sel = s_qbnz ? ((m1_blk & s_qb) != 3'd0) : !s_jz[k];
+      ty = s_qxnz ? (s_jz[k] == u) : m2_tk;
+      sel = s_qbnz ? ((m2_blk & s_qb) != 3'd0) : !s_jz[k];
       case (s_pt)
         PT_ZP:   o[48 * k +: 48] = {zi[23:0], zr[23:0]};
         PT_CB:   o[48 * k +: 48] = ty ? aj : {ci, cr};
@@ -299,7 +311,7 @@ module scl_bwd #(
     end
     for (k = 0; k < 4; k = k + 1) begin
       if (s_pt != PT_CB) ek = 25'd0;
-      else if (!s_qxnz) ek = pe[m1_P];
+      else if (!s_qxnz) ek = pe[m2_P];
       else if (s_q2 && k >= 2) ek = dec1[24:0];
       else ek = dec0[24:0];
       s1w[k] = {7'd0, ek, o[96 * k + 48 +: 48], o[96 * k +: 48]};
@@ -307,12 +319,12 @@ module scl_bwd #(
   end
   always @(posedge clk or negedge rst_n) begin
     if (!rst_n) v2 <= 1'b0;
-    else v2 <= (m1_kind == K_ZP) || (m1_kind == K_CB) || (m1_kind == K_UN);
+    else v2 <= (m2_kind == K_ZP) || (m2_kind == K_CB) || (m2_kind == K_UN);
   end
   always @(posedge clk) begin
-    v2_blk <= m1_blk;
+    v2_blk <= m2_blk;
     for (k = 0; k < 4; k = k + 1) owd[k] <= s1w[k];
-    if (m1_kind == K_PF) begin pu[m1_P] <= dec0[25]; pe[m1_P] <= dec0[24:0]; end
+    if (m2_kind == K_PF) begin pu[m2_P] <= dec0[25]; pe[m2_P] <= dec0[24:0]; end
   end
 
   // ---------------------------------------------------------------- F4 unit (F4P problems per cycle)
@@ -358,7 +370,7 @@ module scl_bwd #(
     reg [23:0] c_y1r, c_y1i, c_y2r, c_y2i, c_c1r, c_c1i, c_c2r, c_c2i;
     reg [25:0] c_e1, c_e2, c_f1, c_f2;
     reg [120:0] d_w;
-    wire [127:0] w = (F4P == 2) ? rdA[128 * (2 * m1_h[0] + gp) +: 128] : rdA[128 * m1_h +: 128];
+    wire [127:0] w = (F4P == 2) ? rdA[128 * (2 * m2_h[0] + gp) +: 128] : rdA[128 * m2_h +: 128];
     wire [23:0] y1r = a_u0r & ms, y1i = a_u0i & ms, y2r = a_u1r & ms, y2i = a_u1i & ms;
     wire [23:0] z1r = b_v1r & ms1, z1i = b_v1i & ms1, z2r = b_v2r & ms1, z2i = b_v2i & ms1;
     wire [23:0] h1r = {z1r[23], z1r[23:1]}, h1i = {z1i[23], z1i[23:1]};
@@ -388,11 +400,11 @@ module scl_bwd #(
   end endgenerate
   always @(posedge clk or negedge rst_n) begin
     if (!rst_n) begin f1v <= 1'b0; f2v <= 1'b0; f3v <= 1'b0; f4v <= 1'b0; end
-    else begin f1v <= (m1_kind == K_F4); f2v <= f1v; f3v <= f2v; f4v <= f3v; end
+    else begin f1v <= (m2_kind == K_F4); f2v <= f1v; f3v <= f2v; f4v <= f3v; end
   end
   always @(posedge clk) begin
-    f1b <= m1_blk; f2b <= f1b; f3b <= f2b; f4b <= f3b;
-    f1h <= m1_h;   f2h <= f1h; f3h <= f2h; f4h <= f3h;
+    f1b <= m2_blk; f2b <= f1b; f3b <= f2b; f4b <= f3b;
+    f1h <= m2_h;   f2h <= f1h; f3h <= f2h; f4h <= f3h;
   end
 
   // ---------------------------------------------------------------- loader datapath
@@ -424,8 +436,8 @@ module scl_bwd #(
   wire [4:0]  c_rda = c0v ? cwa + 5'd1 : cwa;
 
   // ---------------------------------------------------------------- delabel datapath
-  wire [47:0] dl_v = lane(rdA, m1_j[2:0]);
-  wire [3:0]  dl_cb = {tau, 1'b0} - popc6(m1_j) - {3'd0, rbw};
+  wire [47:0] dl_v = lane(rdA, m2_j[2:0]);
+  wire [3:0]  dl_cb = {tau, 1'b0} - popc6(m2_j) - {3'd0, rbw};
   wire [3:0]  dl_rb = (dl_cb + 4'd1) >> 1;
   wire [3:0]  dl_ib = dl_cb - dl_rb;
   wire [10:0] dl_re = dl_v[10:0] + 11'd64;
@@ -520,7 +532,7 @@ module scl_bwd #(
         d_qb = (q >= 7'd8) ? q[5:3] : 3'd0;
         d_np = 3'd1 << p;
         if (q >= 7'd8) begin
-          d_npf = (p >= 3'd2) ? 3'd4 : 3'd2;
+          d_npf = (p >= 3'd2) ? 3'd5 : 3'd3;     // PF decisions reach pu/pe two cycles after their read issues
           d_bpl = lnb - p[1:0];
           d_ilen = {2'd0, nb} + {3'd0, d_npf};
         end
@@ -602,8 +614,8 @@ module scl_bwd #(
   end
 
   // ---------------------------------------------------------------- sequential control
-  wire pass_done = (st == S_DRN) && (dc == ((pt == PT_F4) ? 3'd4 : 3'd1));
-  wire del_ovf = (m1_kind == K_DEL) && (dl_ncnt >= 8'd128);
+  wire pass_done = (st == S_DRN) && (dc == ((pt == PT_F4) ? 3'd5 : 3'd2));
+  wire del_ovf = (m2_kind == K_DEL) && (dl_ncnt >= 8'd128);
   always @(posedge clk or negedge rst_n) begin
     if (!rst_n) begin
       st <= S_IDLE; lv <= 3'd0; blk <= 2'd0; zside <= 5'd0; pt <= PT_F4; pdep <= 3'd0;
@@ -623,7 +635,7 @@ module scl_bwd #(
         else c0v <= 1'b1;
       end
       mw_pend <= del_ovf || (st == S_FLUSH && !mw_pend && mcnt != 7'd0);
-      if (m1_kind == K_DEL) begin
+      if (m2_kind == K_DEL) begin
         mcnt <= dl_ncnt[6:0];
         if (del_ovf) mwa <= mwa + 2'd1;
       end
@@ -656,7 +668,7 @@ module scl_bwd #(
           end
         end
         S_DEL: begin
-          if (dj != ncx) dj <= dj + 7'd1;
+          if (dj != ncx + 7'd1) dj <= dj + 7'd1;   // one more cycle: the last delabel word is consumed a cycle after its read data registers
           else if (blk + 2'd1 == subm) st <= S_FLUSH;
           else begin
             blk <= blk + 2'd1; st <= S_LOAD;
@@ -700,7 +712,7 @@ module scl_bwd #(
       else if (!lg[1]) lw0 <= {t_im, t_re};
     end
     if (st == S_IDLE) mbuf <= 128'd0;
-    else if (m1_kind == K_DEL) mbuf <= del_ovf ? {120'd0, dl_tmp[135:128]} : dl_tmp[127:0];
+    else if (m2_kind == K_DEL) mbuf <= del_ovf ? {120'd0, dl_tmp[135:128]} : dl_tmp[127:0];
     if (del_ovf) begin mw_data <= dl_tmp[127:0]; mw_addr <= mwa; end
     else if (st == S_FLUSH && !mw_pend && mcnt != 7'd0) begin mw_data <= mbuf; mw_addr <= mwa; end
     if (ld_last || pass_done) begin
