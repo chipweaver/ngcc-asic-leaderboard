@@ -1,0 +1,15 @@
+{
+  "files": [
+    "src/bag_sram_sp.sv",
+    "src/bag_kem_object_mem.sv",
+    "src/bag_gf_unit.sv",
+    "src/bag_gf_mul.sv",
+    "src/bag_gf_bank.sv",
+    "src/bag_sm3_stream.sv",
+    "src/bag_ring_shared.sv",
+    "src/bag_decoder_shared.sv",
+    "src/bag_piglet_top.sv"
+  ],
+  "incdirs": [],
+  "sim_only": []
+}
