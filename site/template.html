@@ -276,6 +276,7 @@ const C = D.config, OPS = C.ops.map(o => [o.id, o.en]), CAT = D.cat, CATS = D.ca
 // placeholders in the category texts: {process} {sram}
 const fill = s => s.replace(/\{(process|sram)\}/g, (_, k) => M[k]);
 const nf = (x, d = 0) => x.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+const nt = x => x > 0 && x < 0.1 ? x.toPrecision(2) : nf(x, 1);  // throughput/area: two significant digits below 0.1
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fq = f => nf(f, Number.isInteger(f) ? 0 : 1);  // clock frequency in MHz: one decimal when not whole
 const nm = s => s.replace(/(\d)nm/g, '$1 nm');
@@ -427,7 +428,7 @@ function table(frame) {
       <td class="r num freq">${fq(r.freq)}</td>
       <td class="r"><div class="tp"><span class="v num" style="color:var(--fg)">${nf(r.tput)}</span><div class="bar"><i style="width:${(100 * r.tput / top).toFixed(1)}%"></i></div></div></td>
       <td class="r num">${nf(r.kge)}</td>
-      <td class="r num">${nf(r.tpa, 1)}</td>
+      <td class="r num">${nt(r.tpa)}</td>
       <td class="r num">${r.eff == null ? '—' : nf(r.eff, 1)}</td>
       <td class="chev">${CHEV}</td>`;
     const toggle = () => { open = isOpen ? null : id; board(); document.querySelector('tr.row[aria-expanded="true"]')?.focus(); };
@@ -537,7 +538,7 @@ function pareto(frame) {
   svg.querySelectorAll('.hit').forEach(c => {
     c.onpointerenter = () => {
       const p = pts[+c.dataset.i];
-      tip.innerHTML = `<b>${esc(p.alg)}${p.short ? ` (${esc(p.short)})` : ''}</b><span>${nf(p.tput)} ops/s · ${nf(p.kge)} kGE · ${nf(p.tpa, 1)} ops/s/kGE</span>`;
+      tip.innerHTML = `<b>${esc(p.alg)}${p.short ? ` (${esc(p.short)})` : ''}</b><span>${nf(p.tput)} ops/s · ${nf(p.kge)} kGE · ${nt(p.tpa)} ops/s/kGE</span>`;
       const bx = box.getBoundingClientRect(), sx = svg.getBoundingClientRect();
       const px = +c.getAttribute('cx') + sx.left - bx.left, py = +c.getAttribute('cy') + sx.top - bx.top;
       tip.style.left = Math.max(8, Math.min(px + 14, bx.width - tip.offsetWidth - 8)) + 'px';

@@ -30,7 +30,7 @@ The leaderboard is published at <https://chipweaver.github.io/ngcc-asic-leaderbo
 | Category | Directory | Implementations |
 |---|---|---|
 | Digital Signature | [`sign/`](sign/) | Aigis-Sig+, YuanYang.DSA (performance-optimized) |
-| Key Encapsulation | [`kem/`](kem/) | Aigis-Enc+, BAG-Loong, BAG-Piglet, HARE, NEV, PolarLAC, QUBE, Scloud+, ZEN (performance-optimized) |
+| Key Encapsulation | [`kem/`](kem/) | Aigis-Enc+, BAG-Loong, BAG-Piglet, BIKE-MLThre, HARE, NEV, PolarLAC, QUBE, Scloud+, ZEN (performance-optimized) |
 | Key Exchange | — | No results yet |
 | Cryptographic Hash | — | No results yet |
 

@@ -1,0 +1,13 @@
+{
+  "files": [
+    "src/bike_clmul.sv",
+    "src/bike_poly_engine.sv",
+    "src/bike_sm3_compress.sv",
+    "src/bike_hash.sv",
+    "src/bike_threshold.sv",
+    "src/bike_decoder.sv",
+    "src/bike_sram.sv",
+    "src/bike_kem.sv"
+  ],
+  "incdirs": ["src"]
+}

@@ -1,0 +1,104 @@
+{
+  "algorithm": "BIKE-MLThre",
+  "version": "performance",
+  "ngcc_round": 1,
+  "frequency_mhz": 50,
+  "conditions": {
+    "process": "90 nm",
+    "sram_model": "CACTI 90 nm"
+  },
+  "area_kge": {
+    "logic": 925.9,
+    "sram": 2446.1,
+    "total": 3371.9
+  },
+  "parameter_sets": [
+    {
+      "name": "BIKE-MLThre-128",
+      "level": 128,
+      "sizes_bytes": {
+        "pk": 1541,
+        "sk": 3114,
+        "ct": 1573,
+        "ss": 32
+      },
+      "cycles": {
+        "keygen": {
+          "mean": 260341.5,
+          "n": 4
+        },
+        "encaps": {
+          "mean": 14965,
+          "n": 4
+        },
+        "decaps": {
+          "mean": 122848.75,
+          "n": 4
+        }
+      },
+      "power_mw": {
+        "keygen": null,
+        "encaps": null,
+        "decaps": null
+      }
+    },
+    {
+      "name": "BIKE-MLThre-256",
+      "level": 256,
+      "sizes_bytes": {
+        "pk": 5122,
+        "sk": 10276,
+        "ct": 5154,
+        "ss": 32
+      },
+      "cycles": {
+        "keygen": {
+          "mean": 1262636,
+          "n": 4
+        },
+        "encaps": {
+          "mean": 56944,
+          "n": 4
+        },
+        "decaps": {
+          "mean": 560489.5,
+          "n": 4
+        }
+      },
+      "power_mw": {
+        "keygen": null,
+        "encaps": null,
+        "decaps": null
+      }
+    },
+    {
+      "name": "BIKE-MLThre-512",
+      "level": 512,
+      "sizes_bytes": {
+        "pk": 18751,
+        "sk": 37566,
+        "ct": 18815,
+        "ss": 64
+      },
+      "cycles": {
+        "keygen": {
+          "mean": 6628871.5,
+          "n": 4
+        },
+        "encaps": {
+          "mean": 493678.5,
+          "n": 4
+        },
+        "decaps": {
+          "mean": 3331584.25,
+          "n": 4
+        }
+      },
+      "power_mw": {
+        "keygen": null,
+        "encaps": null,
+        "decaps": null
+      }
+    }
+  ]
+}
