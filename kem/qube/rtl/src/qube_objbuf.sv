@@ -40,7 +40,7 @@ module qube_objbuf (
     end
   end
 
-  // coverage probe (CH-PAR (a)): a hash-engine read granted while the mover's read waits
+  // coverage probe: a hash-engine read granted while the mover's read waits
   logic cov_eng_over_mover, cov_eng_wait;
   assign cov_eng_over_mover = (|r_gnt[4:1]) && r_rq[0];
   // an engine read request waiting behind another engine's read (five-reader arbitration)

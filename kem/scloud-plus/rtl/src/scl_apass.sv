@@ -216,7 +216,7 @@ module scl_apass #(parameter NR = 32) (
   wire [7:0] e_base = CW_E + {1'b0, g[8:4], 2'b00} + {2'b00, g[8:4], 1'b0};   // CW_E + EGW*(g/16)
   wire s_want;     // KeyGen: an S word refill is due (before the sampling gate)
   assign s_refill = s_want && ({2'd0, s_tgt} < sp_rdy);
-  // the pass is held at the S / S' sampling gate this cycle (observation signal, D-R4-04)
+  // the pass is held at the S / S' sampling gate this cycle (observation signal)
   wire sp_hold = (s_want && !({2'd0, s_tgt} < sp_rdy)) || (st == S_SP && !sp_ok);
   assign s_want   = (md == AM_KG) && (st == S_KG) && !srd_pend && (steps != nsteps) && !use_n &&
                     (s_tgt < s_words) && !(slatn_v && (slatn_jw == s_tgt)) && ((c_busy[NK-1:0] & kmask) == {NK{1'b0}});

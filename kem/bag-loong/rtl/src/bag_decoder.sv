@@ -34,7 +34,7 @@ module bag_decoder (
   end endgenerate
   // All controller values/intermediates lie in[-2,225]. Signed9 preserves
   // degree -1 and comparisons, and covers two maximum degrees:96+96=192.
-  // See range-proof.md. Field/vector data and all SRAM capacities are unchanged.
+  // Field/vector data and all SRAM capacities are unchanged.
   reg signed [8:0] degree [0:10];
   // gv,yv,zv,basis,pivots,u0,u1: seven independent synchronous1RW banks.
   // Full logical capacity97 words x97 bits; unused high31 bits are zero.

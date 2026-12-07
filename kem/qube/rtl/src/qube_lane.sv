@@ -318,7 +318,7 @@ module qube_lane
   end
 
   // ---------------- probes
-  // coverage (verification plan CH-PAR): unloaded observation nets
+  // coverage: unloaded observation nets
   logic cov_pass_pair, cov_pass_single, cov_sweep, cov_split_a, cov_split_b, cov_split_both, cov_zero_rd,
         cov_jx0_bx0, cov_bx0, cov_split_last, cov_inj, cov_inj_multi, cov_bank_rw, cov_ovw_inj;
   logic pass_start;

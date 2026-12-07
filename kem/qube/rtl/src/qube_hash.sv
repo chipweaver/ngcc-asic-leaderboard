@@ -209,11 +209,11 @@ module qube_hash
       rq = act && !pad && !segend && (s.typ == S_MEM) && !srcok && !mwp;
       rqa = abs[15:6];
     end
-    // coverage probes (CH-PAR (a)): unaligned take, hand-off in the core's done cycle
+    // coverage probes: unaligned take, hand-off in the core's done cycle
     logic cov_misalign, cov_hand_done, cov_hpk_wait, prb_hpk_take;
     assign cov_misalign  = take && (f[2:0] != bpos[2:0]);
     assign cov_hand_done = hand && core_done && !first;
-    // packer at the H(pk) register segment: waiting for hpk_ok / taking H(pk) bytes (CH-NOPRE (c))
+    // packer at the H(pk) register segment: waiting for hpk_ok / taking H(pk) bytes
     assign cov_hpk_wait  = act && !pad && !segend && !blkfull && (s.typ == S_REG) && (s.id == 4'd3) && !hpk_ok;
     assign prb_hpk_take  = take && (s.typ == S_REG) && (s.id == 4'd3);
     assign mrq[ge] = rq;

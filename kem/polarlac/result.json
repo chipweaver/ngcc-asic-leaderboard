@@ -2,15 +2,15 @@
   "algorithm": "PolarLAC",
   "version": "performance",
   "ngcc_round": 1,
-  "frequency_mhz": 120,
+  "frequency_mhz": 277.77777777777777,
   "conditions": {
     "process": "90 nm",
     "sram_model": "CACTI 90 nm"
   },
   "area_kge": {
-    "logic": 968.4,
-    "sram": 1030.2,
-    "total": 1998.7
+    "logic": 510.8,
+    "sram": 222.1,
+    "total": 732.9
   },
   "parameter_sets": [
     {
@@ -24,16 +24,16 @@
       },
       "cycles": {
         "keygen": {
-          "mean": 1888.1,
-          "n": 122
+          "mean": 1105.445,
+          "n": 200
         },
         "encaps": {
-          "mean": 2300.0,
-          "n": 129
+          "mean": 1773.65,
+          "n": 200
         },
         "decaps": {
-          "mean": 3306.2,
-          "n": 132
+          "mean": 2850.65,
+          "n": 200
         }
       },
       "power_mw": {
@@ -53,16 +53,16 @@
       },
       "cycles": {
         "keygen": {
-          "mean": 1914.7,
-          "n": 122
+          "mean": 1171.76,
+          "n": 200
         },
         "encaps": {
-          "mean": 2291.1,
-          "n": 129
+          "mean": 1770.15,
+          "n": 200
         },
         "decaps": {
-          "mean": 3285.9,
-          "n": 132
+          "mean": 2813.15,
+          "n": 200
         }
       },
       "power_mw": {
@@ -82,16 +82,16 @@
       },
       "cycles": {
         "keygen": {
-          "mean": 3236.6,
-          "n": 126
+          "mean": 1976.825,
+          "n": 200
         },
         "encaps": {
-          "mean": 4186.0,
-          "n": 131
+          "mean": 3436.47,
+          "n": 200
         },
         "decaps": {
-          "mean": 6185.8,
-          "n": 136
+          "mean": 5770.47,
+          "n": 200
         }
       },
       "power_mw": {
@@ -111,16 +111,16 @@
       },
       "cycles": {
         "keygen": {
-          "mean": 6798.1,
-          "n": 134
+          "mean": 4947.44,
+          "n": 200
         },
         "encaps": {
-          "mean": 8380.9,
-          "n": 135
+          "mean": 7367.825,
+          "n": 200
         },
         "decaps": {
-          "mean": 12071.1,
-          "n": 144
+          "mean": 12081.825,
+          "n": 200
         }
       },
       "power_mw": {
@@ -140,16 +140,16 @@
       },
       "cycles": {
         "keygen": {
-          "mean": 6752.3,
-          "n": 135
+          "mean": 4887.72,
+          "n": 200
         },
         "encaps": {
-          "mean": 9511.7,
-          "n": 136
+          "mean": 6896.69,
+          "n": 200
         },
         "decaps": {
-          "mean": 14274.4,
-          "n": 145
+          "mean": 11563.84,
+          "n": 200
         }
       },
       "power_mw": {

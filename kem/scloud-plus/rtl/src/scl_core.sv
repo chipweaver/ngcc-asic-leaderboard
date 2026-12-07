@@ -1,6 +1,6 @@
 `timescale 1ns/1ps
 // Scloud+ KEM core (SHAKE family): operation sequencer, engines and memory-port arbitration.
-// Phase register q (Q_*) is the operating phase of design.md section 1.3.2.
+// Phase register q (Q_*) is the operating phase.
 module scl_core #(parameter NR = 32) (
     input  wire          clk,
     input  wire          rst_n,
@@ -201,7 +201,7 @@ module scl_core #(parameter NR = 32) (
   assign e_grp  = (q == Q_KS || (q == Q_KAP && kst == KS_NONE)) ? 12'd0 :
                   ke_run ? (wr_go ? 12'd0 : wr_rdone) : 12'hfff;
   // S / S' sampling: the pass starts once every row but the last is stored and reads the last
-  // row's words as the writer stores them (D-R4-04)
+  // row's words as the writer stores them
   wire [11:0] samp_rows = (q == Q_KS) ? {7'd0, nbar} : {7'd0, mbar};
   wire        samp_st   = (q == Q_KS) || (q == Q_ESP) || (q == Q_DSP);
   assign sp_rdy = !samp_st ? 8'hff : (ph == 2'd0 || wr_go) ? 8'd0 :

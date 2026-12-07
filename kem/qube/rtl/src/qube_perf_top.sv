@@ -172,7 +172,7 @@ module qube_perf_top
     .mrq(hm_rq[3:2]), .mbuf(hm_buf[2:3]), .maddr(hm_addr[2:3]), .mgnt(hm_gnt[3:2]), .mrv(hm_rv[3:2]),
     .mrdata(hm_data[2:3]));
 
-  // coverage probe (CH-PAR (a)): the J-hash unit runs while the hash unit computes H(pk)
+  // coverage probe: the J-hash unit runs while the hash unit computes H(pk)
   // (hash unit busy before H(pk) of this command is done)
   logic cov_j_par;
   assign cov_j_par = hashj_busy && hash_busy && !hpk_ok;

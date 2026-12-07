@@ -1,6 +1,5 @@
 `timescale 1ns/1ps
 // Scloud+ KEM accelerator top (Scloudplus-128/192/256 x SHAKE, selected at runtime).
-// Boundary: see the specification top-io.json.
 module scloud_kem_top (
     input  wire        clk,
     input  wire        rst_n,
