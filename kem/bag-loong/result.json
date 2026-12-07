@@ -1,0 +1,133 @@
+{
+  "algorithm": "BAG-Loong",
+  "version": "performance",
+  "ngcc_round": 1,
+  "frequency_mhz": 285.7142857142857,
+  "conditions": {
+    "process": "90 nm",
+    "sram_model": "CACTI 90 nm"
+  },
+  "area_kge": {
+    "logic": 790.4,
+    "sram": 999.4,
+    "total": 1789.7
+  },
+  "parameter_sets": [
+    {
+      "name": "BAG-Loong-128",
+      "level": 128,
+      "sizes_bytes": {
+        "pk": 2500,
+        "sk": 5064,
+        "ct": 3071,
+        "ss": 16
+      },
+      "cycles": {
+        "keygen": {
+          "mean": 20679.75,
+          "n": 8
+        },
+        "encaps": {
+          "mean": 52228.25,
+          "n": 8
+        },
+        "decaps": {
+          "mean": 93901.875,
+          "n": 8
+        }
+      },
+      "power_mw": {
+        "keygen": null,
+        "encaps": null,
+        "decaps": null
+      }
+    },
+    {
+      "name": "BAG-Loong-256",
+      "level": 256,
+      "sizes_bytes": {
+        "pk": 6597,
+        "sk": 13258,
+        "ct": 8400,
+        "ss": 32
+      },
+      "cycles": {
+        "keygen": {
+          "mean": 46248.625,
+          "n": 8
+        },
+        "encaps": {
+          "mean": 119355.875,
+          "n": 8
+        },
+        "decaps": {
+          "mean": 202379,
+          "n": 8
+        }
+      },
+      "power_mw": {
+        "keygen": null,
+        "encaps": null,
+        "decaps": null
+      }
+    },
+    {
+      "name": "BAG-Loong-384",
+      "level": 384,
+      "sizes_bytes": {
+        "pk": 12152,
+        "sk": 24368,
+        "ct": 15112,
+        "ss": 48
+      },
+      "cycles": {
+        "keygen": {
+          "mean": 88698.5,
+          "n": 8
+        },
+        "encaps": {
+          "mean": 246107.5,
+          "n": 8
+        },
+        "decaps": {
+          "mean": 375267,
+          "n": 8
+        }
+      },
+      "power_mw": {
+        "keygen": null,
+        "encaps": null,
+        "decaps": null
+      }
+    },
+    {
+      "name": "BAG-Loong-512",
+      "level": 512,
+      "sizes_bytes": {
+        "pk": 19043,
+        "sk": 38150,
+        "ct": 21660,
+        "ss": 64
+      },
+      "cycles": {
+        "keygen": {
+          "mean": 136559.625,
+          "n": 8
+        },
+        "encaps": {
+          "mean": 362030.125,
+          "n": 8
+        },
+        "decaps": {
+          "mean": 529578.375,
+          "n": 8
+        }
+      },
+      "power_mw": {
+        "keygen": null,
+        "encaps": null,
+        "decaps": null
+      }
+    }
+  ]
+}

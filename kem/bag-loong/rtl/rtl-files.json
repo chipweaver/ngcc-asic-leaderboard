@@ -1,0 +1,17 @@
+{
+  "files": [
+    "src/bag_sram.sv",
+    "src/sm3_round_pipeline.sv",
+    "src/bag_hash.sv",
+    "src/generic_service.sv",
+    "src/bulk_xof_pipeline.sv",
+    "src/bag_gf_pipeline.sv",
+    "src/bag_decoder.sv",
+    "src/bag_scalar_mapper.sv",
+    "src/bag_field_store.sv",
+    "src/bag_scalar_mul8.sv",
+    "src/bag_hash_word_builder.sv",
+    "src/bag_loong_top.sv"
+  ],
+  "incdirs": []
+}
