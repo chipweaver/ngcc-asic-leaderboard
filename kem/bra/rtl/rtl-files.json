@@ -1,0 +1,19 @@
+{
+  "files": [
+    "src/bra_sram.sv",
+    "src/bra_field_sram_3bank.sv",
+    "src/bra_gf_mul.sv",
+    "src/bra_gf_pool.sv",
+    "src/bra_rank_engine.sv",
+    "src/bra_ring_lowrank.sv",
+    "src/bra_sm3_block_fast.sv",
+    "src/bra_hash_drng_fast.sv",
+    "src/bra_stream_frontend_lowrank.sv",
+    "src/bra_decoder_fast.sv",
+    "src/bra_hash_reader.sv",
+    "src/bra_kem_top.sv"
+  ],
+  "incdirs": [
+    "src"
+  ]
+}

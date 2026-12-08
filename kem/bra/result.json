@@ -1,0 +1,104 @@
+{
+  "algorithm": "BRA",
+  "version": "performance",
+  "ngcc_round": 1,
+  "frequency_mhz": 100,
+  "conditions": {
+    "process": "90 nm",
+    "sram_model": "CACTI 90 nm"
+  },
+  "area_kge": {
+    "logic": 1574.1,
+    "sram": 1017.3,
+    "total": 2591.4
+  },
+  "parameter_sets": [
+    {
+      "name": "BRA-128",
+      "level": 128,
+      "sizes_bytes": {
+        "pk": 1078,
+        "sk": 1176,
+        "ct": 2092,
+        "ss": 64
+      },
+      "cycles": {
+        "keygen": {
+          "mean": 3927.9827586206898,
+          "n": 58
+        },
+        "encaps": {
+          "mean": 9988.862068965518,
+          "n": 58
+        },
+        "decaps": {
+          "mean": 25210.224137931036,
+          "n": 58
+        }
+      },
+      "power_mw": {
+        "keygen": null,
+        "encaps": null,
+        "decaps": null
+      }
+    },
+    {
+      "name": "BRA-256",
+      "level": 256,
+      "sizes_bytes": {
+        "pk": 1735,
+        "sk": 1841,
+        "ct": 3406,
+        "ss": 64
+      },
+      "cycles": {
+        "keygen": {
+          "mean": 5004.827586206897,
+          "n": 58
+        },
+        "encaps": {
+          "mean": 14421.120689655172,
+          "n": 58
+        },
+        "decaps": {
+          "mean": 36556.120689655174,
+          "n": 58
+        }
+      },
+      "power_mw": {
+        "keygen": null,
+        "encaps": null,
+        "decaps": null
+      }
+    },
+    {
+      "name": "BRA-512",
+      "level": 512,
+      "sizes_bytes": {
+        "pk": 3573,
+        "sk": 3717,
+        "ct": 7082,
+        "ss": 64
+      },
+      "cycles": {
+        "keygen": {
+          "mean": 7449.9655172413795,
+          "n": 58
+        },
+        "encaps": {
+          "mean": 25015.896551724138,
+          "n": 58
+        },
+        "decaps": {
+          "mean": 64171.206896551725,
+          "n": 58
+        }
+      },
+      "power_mw": {
+        "keygen": null,
+        "encaps": null,
+        "decaps": null
+      }
+    }
+  ]
+}
