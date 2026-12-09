@@ -1,0 +1,24 @@
+{
+  "files": [
+    "src/hash/hash_slice.v",
+    "src/hash/amoeba_sm3_compress.v",
+    "src/hash/amoeba_drng.v",
+    "src/poly/poly_sram.v",
+    "src/poly/poly_roots.v",
+    "src/poly/poly_yroot.v",
+    "src/poly_compact/poly_modmul.v",
+    "src/poly_compact/amoeba_poly_worker_compact.v",
+    "src/poly4/worker_compact.v",
+    "src/poly4/amoeba_poly_engine4.v",
+    "src/poly4/amoeba_poly_engine_compat.v",
+    "src/sampler/amoeba_cbd_sram_512x32.v",
+    "src/sampler/amoeba_sampler.v",
+    "src/codec/amoeba_codec.v",
+    "src/top/amoeba_object_sram.v",
+    "src/top/amoeba_kem.v"
+  ],
+  "incdirs": [
+    "src/top",
+    "src/poly"
+  ]
+}

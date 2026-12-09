@@ -1,0 +1,162 @@
+{
+  "algorithm": "Amoeba",
+  "version": "performance",
+  "ngcc_round": 1,
+  "frequency_mhz": 111.11111111111111,
+  "conditions": {
+    "process": "90 nm",
+    "sram_model": "CACTI 90 nm"
+  },
+  "area_kge": {
+    "logic": 255.8,
+    "sram": 232.6,
+    "total": 488.3
+  },
+  "parameter_sets": [
+    {
+      "name": "Amoeba-576",
+      "level": 128,
+      "sizes_bytes": {
+        "pk": 784,
+        "sk": 1712,
+        "ct": 1047,
+        "ss": 64
+      },
+      "cycles": {
+        "keygen": {
+          "mean": 23271.9,
+          "n": 10
+        },
+        "encaps": {
+          "mean": 36898.9,
+          "n": 10
+        },
+        "decaps": {
+          "mean": 49700.9,
+          "n": 10
+        }
+      },
+      "power_mw": {
+        "keygen": null,
+        "encaps": null,
+        "decaps": null
+      }
+    },
+    {
+      "name": "Amoeba-864",
+      "level": 192,
+      "sizes_bytes": {
+        "pk": 1144,
+        "sk": 2504,
+        "ct": 1581,
+        "ss": 64
+      },
+      "cycles": {
+        "keygen": {
+          "mean": 29692.7,
+          "n": 10
+        },
+        "encaps": {
+          "mean": 45596.7,
+          "n": 10
+        },
+        "decaps": {
+          "mean": 60594.7,
+          "n": 10
+        }
+      },
+      "power_mw": {
+        "keygen": null,
+        "encaps": null,
+        "decaps": null
+      }
+    },
+    {
+      "name": "Amoeba-1152",
+      "level": 256,
+      "sizes_bytes": {
+        "pk": 1648,
+        "sk": 3440,
+        "ct": 1833,
+        "ss": 64
+      },
+      "cycles": {
+        "keygen": {
+          "mean": 36037.9,
+          "n": 10
+        },
+        "encaps": {
+          "mean": 52679.9,
+          "n": 10
+        },
+        "decaps": {
+          "mean": 69369.9,
+          "n": 10
+        }
+      },
+      "power_mw": {
+        "keygen": null,
+        "encaps": null,
+        "decaps": null
+      }
+    },
+    {
+      "name": "Amoeba-1728",
+      "level": 384,
+      "sizes_bytes": {
+        "pk": 2440,
+        "sk": 5096,
+        "ct": 2769,
+        "ss": 64
+      },
+      "cycles": {
+        "keygen": {
+          "mean": 57263.2,
+          "n": 10
+        },
+        "encaps": {
+          "mean": 85582.2,
+          "n": 10
+        },
+        "decaps": {
+          "mean": 114386.2,
+          "n": 10
+        }
+      },
+      "power_mw": {
+        "keygen": null,
+        "encaps": null,
+        "decaps": null
+      }
+    },
+    {
+      "name": "Amoeba-2304",
+      "level": 512,
+      "sizes_bytes": {
+        "pk": 3520,
+        "sk": 7040,
+        "ct": 3914,
+        "ss": 64
+      },
+      "cycles": {
+        "keygen": {
+          "mean": 72768.6,
+          "n": 10
+        },
+        "encaps": {
+          "mean": 105563.6,
+          "n": 10
+        },
+        "decaps": {
+          "mean": 139335.6,
+          "n": 10
+        }
+      },
+      "power_mw": {
+        "keygen": null,
+        "encaps": null,
+        "decaps": null
+      }
+    }
+  ]
+}
