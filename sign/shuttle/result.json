@@ -1,0 +1,110 @@
+{
+  "algorithm": "Shuttle",
+  "version": "performance",
+  "ngcc_round": 1,
+  "frequency_mhz": 250,
+  "conditions": {
+    "process": "90 nm",
+    "sram_model": "CACTI 90 nm"
+  },
+  "area_kge": {
+    "logic": 864.2,
+    "sram": 379.8,
+    "total": 1244.0
+  },
+  "parameter_sets": [
+    {
+      "name": "Shuttle-128",
+      "level": 128,
+      "sizes_bytes": {
+        "pk": 1264,
+        "sk": 2288,
+        "sig": 1183
+      },
+      "cycles": {
+        "keygen": {
+          "mean": 29336.01,
+          "min": 9515,
+          "n": 100
+        },
+        "sign": {
+          "mean": 10343.11,
+          "min": 10050,
+          "n": 100
+        },
+        "verify": {
+          "mean": 2591.31,
+          "min": 2591,
+          "n": 100
+        }
+      },
+      "power_mw": {
+        "keygen": null,
+        "sign": null,
+        "verify": null
+      }
+    },
+    {
+      "name": "Shuttle-256",
+      "level": 256,
+      "sizes_bytes": {
+        "pk": 1952,
+        "sk": 3680,
+        "sig": 2417
+      },
+      "cycles": {
+        "keygen": {
+          "mean": 27159.25,
+          "min": 13687,
+          "n": 100
+        },
+        "sign": {
+          "mean": 16358.68,
+          "min": 16133,
+          "n": 100
+        },
+        "verify": {
+          "mean": 4044,
+          "min": 4044,
+          "n": 100
+        }
+      },
+      "power_mw": {
+        "keygen": null,
+        "sign": null,
+        "verify": null
+      }
+    },
+    {
+      "name": "Shuttle-512",
+      "level": 512,
+      "sizes_bytes": {
+        "pk": 3648,
+        "sk": 7104,
+        "sig": 5001
+      },
+      "cycles": {
+        "keygen": {
+          "mean": 62325.42,
+          "min": 25516,
+          "n": 100
+        },
+        "sign": {
+          "mean": 35728.42,
+          "min": 35385,
+          "n": 100
+        },
+        "verify": {
+          "mean": 7747,
+          "min": 7747,
+          "n": 100
+        }
+      },
+      "power_mw": {
+        "keygen": null,
+        "sign": null,
+        "verify": null
+      }
+    }
+  ]
+}
