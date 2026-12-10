@@ -1,0 +1,110 @@
+{
+  "algorithm": "DARTS",
+  "version": "performance",
+  "ngcc_round": 1,
+  "frequency_mhz": 166.66666666666666,
+  "conditions": {
+    "process": "90 nm",
+    "sram_model": "CACTI 90 nm"
+  },
+  "area_kge": {
+    "logic": 1198.5,
+    "sram": 596.5,
+    "total": 1795.0
+  },
+  "parameter_sets": [
+    {
+      "name": "DARTS-128",
+      "level": 128,
+      "sizes_bytes": {
+        "pk": 1120,
+        "sk": 1536,
+        "sig": 1449
+      },
+      "cycles": {
+        "keygen": {
+          "mean": 113458.17,
+          "min": 57251,
+          "n": 100
+        },
+        "sign": {
+          "mean": 17234.22,
+          "min": 9360,
+          "n": 100
+        },
+        "verify": {
+          "mean": 2629.93,
+          "min": 2629,
+          "n": 100
+        }
+      },
+      "power_mw": {
+        "keygen": null,
+        "sign": null,
+        "verify": null
+      }
+    },
+    {
+      "name": "DARTS-256",
+      "level": 256,
+      "sizes_bytes": {
+        "pk": 2208,
+        "sk": 2880,
+        "sig": 2489
+      },
+      "cycles": {
+        "keygen": {
+          "mean": 122828.6,
+          "min": 87262,
+          "n": 100
+        },
+        "sign": {
+          "mean": 27532.1,
+          "min": 14377,
+          "n": 100
+        },
+        "verify": {
+          "mean": 4161.01,
+          "min": 4155,
+          "n": 100
+        }
+      },
+      "power_mw": {
+        "keygen": null,
+        "sign": null,
+        "verify": null
+      }
+    },
+    {
+      "name": "DARTS-512",
+      "level": 512,
+      "sizes_bytes": {
+        "pk": 4672,
+        "sk": 6016,
+        "sig": 5851
+      },
+      "cycles": {
+        "keygen": {
+          "mean": 179250.06,
+          "min": 179131,
+          "n": 100
+        },
+        "sign": {
+          "mean": 52837.82,
+          "min": 27140,
+          "n": 100
+        },
+        "verify": {
+          "mean": 7975.34,
+          "min": 7955,
+          "n": 100
+        }
+      },
+      "power_mw": {
+        "keygen": null,
+        "sign": null,
+        "verify": null
+      }
+    }
+  ]
+}

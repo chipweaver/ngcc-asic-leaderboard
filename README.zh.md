@@ -25,7 +25,7 @@ NGCC ASIC 排行榜**在统一工艺与约束下，比较新一代商用密码�
 
 | 类别 | 目录 | 实现 |
 |---|---|---|
-| 数字签名 | [`sign/`](sign/) | Aigis-Sig+、Shuttle、YuanYang.DSA（性能优化版） |
+| 数字签名 | [`sign/`](sign/) | Aigis-Sig+、DARTS、Shuttle、YuanYang.DSA（性能优化版） |
 | 密钥封装 | [`kem/`](kem/) | Aigis-Enc+、Amoeba、BAG-Loong、BAG-Piglet、BIKE-MLThre、BRA、HARE、NEV、PolarLAC、QUBE、Scloud+、ZEN（性能优化版） |
 | 密钥交换 | — | 暂无结果 |
 | 密码杂凑 | — | 暂无结果 |
